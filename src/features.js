@@ -144,11 +144,13 @@ Object.assign(API, {
 });
 const _createBooking = API.createBooking;
 API.createBooking = async req => {
-  const seat=state.seat, b=await _createBooking({ ...req, seat: seat?seat.id:undefined });
-  if(seat){
-    b.seat=seat.id; const d=DB.bookings.find(x=>x.pnr===b.pnr); if(d) d.seat=seat.id;
-    if(seatTypeOf(seat.id)==='legroom'){ DB.member.miles-=3000; DB.transactions.unshift({ id:'t'+Date.now()+'s', date:today(), type:'burn', title:`Суудал ${seat.id} · хөлийн зай`, amount:-3000, note:b.flight }); }
+  const seats=(req.seats||[]).filter(Boolean), b=await _createBooking(req), d=DB.bookings.find(x=>x.pnr===b.pnr);
+  if(seats.length){
+    b.seat=seats.join(', '); if(d) d.seat=b.seat;
+    state.ac=acFor(req.flight); const n=seats.filter(id=>seatTypeOf(id)==='legroom').length;
+    if(n){ DB.member.miles-=3000*n; DB.transactions.unshift({ id:'t'+Date.now()+'s'+b.pnr, date:today(), type:'burn', title:`Хөлийн зай ихтэй суудал × ${n}`, amount:-3000*n, note:b.flight }); }
   }
+  if(d && req.passengers) d.passengers=req.passengers.map(p=>`${p.first} ${p.last}`);
   return b;
 };
 
@@ -241,15 +243,6 @@ function photoHTML(k){
   const p=photosOf(k);
   return p.length ? `<img src="${p[0]}" alt="${t.t}" loading="lazy">` : `<div class="ph-ph" style="background:${t.g}"><i class="ph-duotone ${t.ic}"></i><span>Зураг удахгүй</span></div>`;
 }
-function seatRowHTML(){
-  const s=state.seat;
-  return `<div class="section"><div class="sh"><h3>Суудал</h3></div>
-    <div class="card pax" style="cursor:pointer" onclick="state.view='seats';render();$('#screen').scrollTop=0">
-      <div class="tile sm ${s?'blue':'ink'}"><i class="ph-duotone ph-seat"></i></div>
-      <div style="flex:1"><b style="font-size:14px">${s ? `${s.id} · ${seatPos(s.id)}` : 'Суудал сонгох'}</b><div class="s">${s ? SEAT_TYPES.find(x=>x.k===seatTypeOf(s.id)).t : 'Зургаар нь харж сонгоно уу'} · ${AIRCRAFT[acFor(state.selected)].name}</div></div>
-      <i class="ph-bold ph-caret-right" style="color:var(--muted)"></i></div></div>`;
-}
-function seatFeeRow(){ const s=state.seat; return s && seatTypeOf(s.id)==='legroom' ? `<div class="row"><span>Суудал ${s.id} (хөлийн зай)</span><b>3,000 миль</b></div>` : ''; }
 function trackFlight(pnr){ const b=pnr ? DB.bookings.find(x=>x.pnr===pnr) : sortB(DB.bookings)[0]; if(!b) return toast('Идэвхтэй нислэг алга','ph-info'); state.trackPnr=b.pnr; go('trips','track'); }
 
 Object.assign(VIEWS, {
@@ -284,7 +277,7 @@ Object.assign(VIEWS, {
 
   /* ---------- SEAT MAP ---------- */
   async seats(){
-    const f=state.selected; if(!f) return go('book');
+    const Lg=(state.legs||[])[state.seatLeg||0]; if(!Lg) return go('book'); const f=Lg.f; state.cabin=Lg.cabin; ensurePax();
     state.ac=acFor(f); const AC=acCfg(), biz=state.cabin==='Business';
     loading();
     const sm=await API.getSeatMap(f.flight,f.date); state.seatOcc=sm.occ;
@@ -292,7 +285,7 @@ Object.assign(VIEWS, {
       if(s.missing&&s.missing[r]&&s.missing[r].includes(L)) return '<span class="seat-gap"></span>';
       const id=r+L, occ=sm.occ.includes(id), off=biz!==(s.cab==='business'), t=seatTypeOf(id), w=seatPos(id)==='Цонх';
       const inner = s.cab==='business' ? '<i class="ph-fill ph-armchair"></i>' : t==='legroom' ? '<i class="ph-bold ph-arrows-out-simple"></i>' : '';
-      return `<button class="seat ${s.cab==='business'?'biz':''} ${s.pod?'pod':''} ${t==='legroom'?'leg':''} ${occ?'occ':''} ${off?'off':''} ${state.seat&&state.seat.id===id?'sel':''}" data-id="${id}" data-t="${t}" data-w="${w?1:0}" onclick="pickSeat('${id}')" aria-label="${id}">${inner}<span class="sl">${L}</span></button>`; };
+      return `<button class="seat ${s.cab==='business'?'biz':''} ${s.pod?'pod':''} ${t==='legroom'?'leg':''} ${occ?'occ':''} ${off?'off':''} ${seatMark(id)}" data-id="${id}" data-t="${t}" data-w="${w?1:0}" onclick="pickSeat('${id}')" aria-label="${id}">${inner}<span class="sl">${L}</span></button>`; };
     const lineHTML=(s,cells,cls,rn)=>{ let h=''; cells.forEach((c,i)=>{ h+=`<div class="sg">${c}</div>`; if(i<cells.length-1) h+=`<div class="rn">${i===0?rn:''}</div>`; }); return `<div class="srow ${cls}">${h}</div>`; };
     let firstEco=true;
     const body=AC.layout.map(sec=>{
@@ -307,7 +300,7 @@ Object.assign(VIEWS, {
     }).join('');
     const types=seatTypesFor(biz);
     S(topbar('Суудал сонгох',"state.view='checkout';render()",`<button class="icon-btn" onclick="seatPhoto('${biz?'business':'standard'}')"><i class="ph ph-images"></i></button>`) + `<div class="wrap">
-      <p class="s" style="text-align:center;margin-top:6px">${AC.name} · MIAT ${f.flight} · ${cabinMn(state.cabin)}</p>
+      <p class="s" style="text-align:center;margin-top:6px">${AC.name} · MIAT ${f.flight} · ${cabinMn(state.cabin)}</p>${seatLegTabs()}${paxBarHTML()}
       <div class="carousel seat-types" style="margin-top:14px">${types.map(t=>`<div class="stype c-slide ${state.seatFilter===t.k?'on':''}" data-k="${t.k}" onclick="filterSeats('${t.k}')">
         <div class="ph-img">${photoHTML(t.k)}<span class="tag">${t.price}</span></div><div class="st-b row"><div><b>${t.t}</b><small>${t.d}</small></div>
         <span class="round-glass" style="background:var(--ink-50);color:var(--ink);border:none;width:34px;height:34px;font-size:15px" onclick="event.stopPropagation();seatPhoto('${t.k}')"><i class="ph-bold ph-arrows-out-simple"></i></span></div></div>`).join('')}</div>
@@ -324,6 +317,7 @@ Object.assign(VIEWS, {
       const top=r1.offsetTop-10, h=r2.offsetTop+r2.offsetHeight-top+10;
       ['l','r'].forEach(side=>{ const w=document.createElement('div'); w.className='wing '+side; w.style.top=top+'px'; w.style.height=h+'px'; fu.appendChild(w); }); });
     if(state.seatFilter) filterSeats(state.seatFilter,true);
+    refreshSeatMarks();
   },
 
   /* ---------- LIVE FLIGHT TRACKING ---------- */
@@ -420,23 +414,6 @@ function updReach(V,setRange){
 }
 
 /* ---------- Seat helpers ---------- */
-function seatPanelHTML(){
-  const s=state.seat; if(!s) return '';
-  const t=seatTypeOf(s.id), T=SEAT_TYPES.find(x=>x.k===t), price = t==='legroom' ? '3,000 миль' : t==='business' ? 'Багтсан' : 'Үнэгүй';
-  const ph = seatPos(s.id)==='Цонх' && t==='standard' ? 'window' : t;
-  return `<div class="seat-panel"><div class="thumb" onclick="seatPhoto('${ph}')">${photoHTML(ph)}<span class="zoom"><i class="ph-bold ph-magnifying-glass-plus"></i></span></div>
-    <div style="flex:1;min-width:0"><b style="font-size:18px">${s.id}</b><div class="s">${seatPos(s.id)} · ${T.t}</div><div style="font-weight:800;font-size:13px;margin-top:3px;color:var(--blue)">${price}</div></div>
-    <button class="btn" onclick="confirmSeat()">Сонгох</button></div>`;
-}
-function pickSeat(id){
-  const el=document.querySelector(`.seat[data-id="${id}"]`);
-  if(el.classList.contains('occ')) return toast('Энэ суудал захиалагдсан','ph-prohibit');
-  if(el.classList.contains('off')) return toast(`${cabinMn(state.cabin)} ангиллын суудал сонгоно уу`,'ph-info');
-  document.querySelectorAll('.seat.sel').forEach(x=>x.classList.remove('sel'));
-  if(state.seat && state.seat.id===id){ state.seat=null; $('#seatPanel').innerHTML=''; haptic(6); return; }
-  el.classList.add('sel'); state.seat={ id }; haptic(12);
-  $('#seatPanel').innerHTML=seatPanelHTML();
-}
 function filterSeats(k,silent){
   state.seatFilter = (!silent && state.seatFilter===k) ? null : k; const f=state.seatFilter;
   document.querySelectorAll('.stype').forEach(c=>c.classList.toggle('on',c.dataset.k===f));
@@ -457,29 +434,28 @@ function seatPhoto(k){
     ${$('#fuselage') ? `<button class="btn" style="margin-top:18px" onclick="closeModal();setTimeout(()=>filterSeats('${k}'),250)">Энэ төрлийн суудлуудыг харах</button>` : ''}<button class="btn ghost" onclick="closeModal()">Хаах</button>`);
   initCarousels('#modalRoot');
 }
-function confirmSeat(){ haptic(14); toast(`Суудал ${state.seat.id} сонгогдлоо`,'ph-seat'); state.view='checkout'; render(); $('#screen').scrollTop=0; }
-
 /* ---------- Price calendar ---------- */
-function openCalendar(){ haptic(8); state.calYM=state.search.date.slice(0,7); modal('<div class="spinner" style="margin:50px auto"></div>'); renderCal(); }
+function openCalendar(which='date'){ haptic(8); state.calWhich=which; state.calYM=(which==='ret'?state.search.ret:state.search.date).slice(0,7); modal('<div class="spinner" style="margin:50px auto"></div>'); renderCal(); }
 async function renderCal(){
   const s=state.search, ym=state.calYM, miles=state.payPref==='miles', box=$('#modalRoot .modal'); if(!box) return;
-  const data=await API.getFareCalendar(s.from,s.to,ym); if(!$('#modalRoot .modal')) return;
+  const R=state.calWhich==='ret', cf=R?s.to:s.from, ct=R?s.from:s.to, cur=R?s.ret:s.date, minD=R?s.date:today();
+  const data=await API.getFareCalendar(cf,ct,ym); if(!$('#modalRoot .modal')) return;
   const [Y,M]=ym.split('-').map(Number), n=new Date(Y,M,0).getDate(), off=(new Date(Y,M-1,1).getDay()+6)%7, td=today();
-  const vals=Object.entries(data).filter(([d])=>d>=td), ps=vals.map(v=>v[1].price), min=Math.min(...ps), max=Math.max(...ps), best=vals.find(v=>v[1].price===min);
+  const vals=Object.entries(data).filter(([d])=>d>=minD), ps=vals.map(v=>v[1].price), min=Math.min(...ps), max=Math.max(...ps), best=vals.find(v=>v[1].price===min);
   const tier=p=>{ const t=(p-min)/((max-min)||1); return t<.33?'p1':t<.66?'p2':'p3'; };
   let cells=''; for(let i=0;i<off;i++) cells+='<span></span>';
   for(let d=1; d<=n; d++){
-    const date=`${ym}-${String(d).padStart(2,'0')}`, v=data[date], past=date<td;
+    const date=`${ym}-${String(d).padStart(2,'0')}`, v=data[date], past=date<minD;
     let cls, small;
     if(past){ cls='na'; small=''; }
     else if(miles){ cls=v.award?'p1':'na'; small=v.award?'✓':'—'; }
     else { cls=tier(v.price); small=(v.price/1e6).toFixed(1)+'М'; }
-    const sel=date===s.date, isBest=!miles && best && date===best[0];
+    const sel=date===cur, isBest=!miles && best && date===best[0];
     cells+=`<button class="cal-d ${cls} ${sel?'sel':''} ${isBest?'best':''}" ${past||cls==='na'?'disabled':''} onclick="pickDate('${date}')">${d}<small>${small}</small></button>`;
   }
   const prevOk = ym > td.slice(0,7);
-  $('#modalRoot .modal').innerHTML = `<div class="row" style="margin-bottom:4px"><h3>Огноо сонгох</h3><span class="chip ${miles?'ok':'info'}">${miles?'Милээр':'Мөнгөөр'}</span></div>
-    <p class="s" style="margin-bottom:16px">${AIRPORTS[s.from].city} → ${AIRPORTS[s.to].city} · ${miles?'Шагналын суудалтай өдрүүд':'1 хүний үнэ'}</p>
+  $('#modalRoot .modal').innerHTML = `<div class="row" style="margin-bottom:4px"><h3>${R?'Буцах':'Явах'} өдөр</h3><span class="chip ${miles?'ok':'info'}">${miles?'Милээр':'Мөнгөөр'}</span></div>
+    <p class="s" style="margin-bottom:16px">${AIRPORTS[cf].city} → ${AIRPORTS[ct].city} · ${miles?'Шагналын суудалтай өдрүүд':'1 хүний үнэ'}</p>
     ${!miles && best ? `<div class="cal-best" onclick="pickDate('${best[0]}')"><i class="ph-duotone ph-piggy-bank"></i><div style="flex:1">Энэ сарын хамгийн хямд: <b>${mnDate(best[0])}</b><div class="s">${mnt(best[1].price)}</div></div><i class="ph-bold ph-caret-right" style="font-size:16px"></i></div>` : ''}
     <div class="cal-h"><button onclick="calNav(-1)" ${prevOk?'':'disabled style="opacity:.3"'}><i class="ph-bold ph-caret-left"></i></button><b style="font-size:16px">${Y} оны ${M}-р сар</b><button onclick="calNav(1)"><i class="ph-bold ph-caret-right"></i></button></div>
     <div class="cal-wd">${['Да','Мя','Лх','Пү','Ба','Бя','Ня'].map(w=>`<span>${w}</span>`).join('')}</div>
@@ -487,7 +463,7 @@ async function renderCal(){
     <div class="cal-leg">${miles?'<span><i style="background:var(--green)"></i>Шагналын суудалтай</span><span><i style="background:var(--line2)"></i>Дүүрсэн</span>':'<span><i style="background:var(--green)"></i>Хямд</span><span><i style="background:var(--sun)"></i>Дунд</span><span><i style="background:var(--red)"></i>Үнэтэй</span>'}</div>`;
 }
 function calNav(k){ const [Y,M]=state.calYM.split('-').map(Number); state.calYM=iso(new Date(Y,M-1+k,1)).slice(0,7); haptic(6); renderCal(); }
-function pickDate(d){ state.search.date=d; haptic(12); closeModal(); setTimeout(render,180); }
+function pickDate(d){ const s=state.search; if(state.calWhich==='ret') s.ret=d; else { s.date=d; if(!s.ret || s.ret<d){ const x=dObj(d); x.setDate(x.getDate()+7); s.ret=iso(x); } } haptic(12); closeModal(); setTimeout(render,180); }
 
 /* ---------- Stamps, badges ---------- */
 function stampsHTML(){

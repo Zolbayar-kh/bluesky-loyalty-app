@@ -675,6 +675,8 @@ const VIEWS = {
   async book(){
     const s=state.search, A=AIRPORTS, miles=state.payPref==='miles';
     if(!s.date){ const d=new Date(); d.setDate(d.getDate()+14); s.date=iso(d); }
+    if(!s.ret || s.ret<s.date){ const d=dObj(s.date); d.setDate(d.getDate()+7); s.ret=iso(d); }
+    const round=s.trip==='round';
     const opts = sel => Object.entries(A).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v.city} (${k})</option>`).join('');
     S(`
     <div class="hero-dark">
@@ -686,6 +688,7 @@ const VIEWS = {
       </div>
     </div>
     <div class="card form-card">
+      <div class="tseg">${[['one','Нэг чиглэл','ph-arrow-right'],['round','Хоёр чиглэл','ph-arrows-left-right']].map(([k,l,i])=>`<button class="${(s.trip||'one')===k?'on':''}" onclick="state.search.trip='${k}';haptic(6);render()"><i class="ph-bold ${i}"></i>${l}</button>`).join('')}</div>
       <div class="ft-wrap">
         <div class="fbox"><div class="tile sm blue"><i class="ph-duotone ph-airplane-takeoff"></i></div>
           <div><small>Хаанаас</small><div class="v">${A[s.from].city}<span class="code">${s.from}</span></div><div class="sub">${A[s.from].en}</div></div>
@@ -695,13 +698,16 @@ const VIEWS = {
           <div><small>Хаашаа</small><div class="v">${A[s.to].city}<span class="code">${s.to}</span></div><div class="sub">${A[s.to].en}</div></div>
           <select onchange="state.search.to=this.value;render()">${opts(s.to)}</select></div>
       </div>
+      <div class="grid2 ${round?'':'one'}">
+        <div class="fbox" style="cursor:pointer" onclick="openCalendar('date')"><div><small>Явах өдөр</small><div class="v sm"><i class="ph-duotone ph-calendar-dots"></i>${mnShort(s.date)}</div></div></div>
+        ${round?`<div class="fbox" style="cursor:pointer" onclick="openCalendar('ret')"><div><small>Буцах өдөр</small><div class="v sm"><i class="ph-duotone ph-calendar-check"></i>${mnShort(s.ret)}</div></div></div>`:''}
+      </div>
       <div class="grid2">
-        <div class="fbox" style="cursor:pointer" onclick="openCalendar()"><div><small>Явах өдөр</small><div class="v sm"><i class="ph-duotone ph-calendar-dots"></i>${mnShort(s.date)}</div></div></div>
         <div class="fbox"><div><small>Зорчигч</small><div class="v sm"><i class="ph-duotone ph-users-three"></i>${s.pax} хүн</div></div>
           <select onchange="state.search.pax=+this.value;render()">${[1,2,3,4].map(n=>`<option ${n==s.pax?'selected':''}>${n}</option>`).join('')}</select></div>
+        <div class="fbox"><div style="flex:1"><small>Ангилал</small><div class="v sm"><i class="ph-duotone ph-seat"></i>${cabinMn(s.cabin)}</div></div>
+          <select onchange="state.search.cabin=this.value;render()"><option value="Economy" ${s.cabin==='Economy'?'selected':''}>Энгийн</option><option value="Business" ${s.cabin==='Business'?'selected':''}>Бизнес</option></select></div>
       </div>
-      <div class="fbox" style="margin-top:10px"><div style="flex:1"><small>Ангилал</small><div class="v sm"><i class="ph-duotone ph-seat"></i>${cabinMn(s.cabin)}</div></div><i class="ph ph-caret-down" style="color:var(--muted)"></i>
-        <select onchange="state.search.cabin=this.value;render()"><option value="Economy" ${s.cabin==='Economy'?'selected':''}>Энгийн</option><option value="Business" ${s.cabin==='Business'?'selected':''}>Бизнес</option></select></div>
       <button class="btn ${miles?'sun':''}" style="margin-top:16px" onclick="doSearch()"><i class="ph-bold ph-magnifying-glass"></i>Нислэг хайх</button>
     </div>
     <div class="wrap"><div class="section"><div class="sh"><h3>Түгээмэл чиглэл</h3><a onclick="toast('Бүх чиглэл — удахгүй','ph-globe')">Бүгд</a></div>
@@ -709,17 +715,19 @@ const VIEWS = {
   },
 
   async results(){
-    const s=state.search, miles=state.payPref==='miles', m=DB.member;
-    const base=dObj(s.date), t0=dObj(today()), days=[];
+    const s=state.search, miles=state.payPref==='miles', m=DB.member, leg=state.leg||0, q=legQ(leg), dkey=leg?'ret':'date';
+    const base=dObj(q.date), t0=dObj(leg?s.date:today()), days=[];
     for(let k=-2;k<=4;k++){ const d=new Date(base); d.setDate(d.getDate()+k); if(d>=t0) days.push(d); }
-    const head = topbar(`${s.from}<i class="ph-bold ph-arrow-right" style="font-size:15px;color:var(--muted)"></i>${s.to}`, "go('book')",
+    const head = topbar(`${q.from}<i class="ph-bold ph-arrow-right" style="font-size:15px;color:var(--muted)"></i>${q.to}`, leg?"state.leg=0;render()":"go('book')",
       `<button class="icon-btn" onclick="toast('Шүүлтүүр — удахгүй','ph-sliders')"><i class="ph ph-sliders-horizontal"></i></button>`);
-    const strip = `<div class="hscroll dates">${days.map(d=>`<button class="dchip ${iso(d)===s.date?'on':''}" onclick="state.search.date='${iso(d)}';render()"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('')}</div>`;
-    const intro = `<p class="s" style="text-align:center;margin-top:6px">${AIRPORTS[s.from].city} → ${AIRPORTS[s.to].city} · ${s.pax} зорчигч · ${miles?'Милээр':'Мөнгөөр'}</p>`;
-    S(head + `<div class="wrap">${intro}${strip}<div class="spinner"></div></div>`);
-    const res = await API.searchFlights(s); state.results=res;
+    const strip = `<div class="hscroll dates">${days.map(d=>`<button class="dchip ${iso(d)===q.date?'on':''}" onclick="state.search.${dkey}='${iso(d)}';render()"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('')}</div>`;
+    const step = isRound() ? `<div style="text-align:center;margin-top:10px"><span class="chip ${leg?'ok':'info'}"><i class="ph-bold ${leg?'ph-airplane-landing':'ph-airplane-takeoff'}"></i>${leg?'2/2 · Буцах нислэг':'1/2 · Явах нислэг'}</span></div>` : '';
+    const intro = `${step}<p class="s" style="text-align:center;margin-top:6px">${AIRPORTS[q.from].city} → ${AIRPORTS[q.to].city} · ${s.pax} зорчигч · ${miles?'Милээр':'Мөнгөөр'}</p>`;
+    const picked = leg && state.legs && state.legs[0] ? `<div class="card row" style="margin-top:14px;padding:12px 16px"><span class="s" style="font-weight:700;color:var(--ink2)"><i class="ph-fill ph-check-circle" style="color:var(--green)"></i> Явах: MIAT ${state.legs[0].f.flight} · ${mnShort(state.legs[0].f.date)} · ${state.legs[0].f.dep}</span><button class="chip info" onclick="state.leg=0;render()">Солих</button></div>` : '';
+    S(head + `<div class="wrap">${intro}${strip}${picked}<div class="spinner"></div></div>`);
+    const res = await API.searchFlights(q); state.results=res;
     requestAnimationFrame(()=>{ const on=document.querySelector('.dchip.on'); if(on) on.parentElement.scrollTo({left:on.offsetLeft-(on.parentElement.clientWidth-on.offsetWidth)/2,behavior:'smooth'}); });
-    S(head + `<div class="wrap">${intro}${strip}
+    S(head + `<div class="wrap">${intro}${strip}${picked}
       ${miles?`<div class="card row" style="margin-top:18px;background:var(--sun-50);box-shadow:none;padding:14px 18px"><span style="font-weight:700;display:flex;gap:8px;align-items:center"><i class="ph-fill ph-coin" style="color:var(--sun-d);font-size:20px"></i>Таны үлдэгдэл</span><b>${fmt(m.miles)} миль</b></div>`:''}
       <div class="section" style="margin-top:18px">
       ${res.map((f,i)=>`<div class="ticket" style="margin-bottom:14px">
@@ -729,32 +737,36 @@ const VIEWS = {
         </div>
         <div class="tk-sep"></div>
         <div class="fares">${['Economy','Business'].map(c=>{ const fr=f.fares[c], ok=!miles||m.miles>=fr.award;
-          return `<button class="fare ${s.cabin===c?'pref':''}" ${ok?'':'disabled'} onclick="selectFare(${i},'${c}')"><small>${cabinMn(c)}</small><b>${miles?fmt(fr.award)+' миль':mnt(fr.price)}</b><em class="${miles?'':'earn'}">${miles?(ok?'+ татвар, хураамж':'Миль хүрэлцэхгүй'):'+'+fmt(earnMiles(f.miles,c,m.tier)*s.pax)+' миль'}</em></button>`; }).join('')}</div>
+          return `<button class="fare ${s.cabin===c?'pref':''}" ${ok?'':'disabled'} onclick="selectFare(${i},'${c}')"><small>${cabinMn(c)}${s.pax>1?` · ${s.pax} хүн`:''}</small><b>${miles?fmt(fr.award)+' миль':mnt(fr.price)}</b><em class="${miles?'':'earn'}">${miles?(ok?'+ татвар, хураамж':'Миль хүрэлцэхгүй'):'+'+fmt(earnMiles(f.miles,c,m.tier)*s.pax)+' миль'}</em></button>`; }).join('')}</div>
       </div>`).join('')}</div></div>`);
   },
 
   async checkout(){
-    const f=state.selected, c=state.cabin, s=state.search, fr=f.fares[c], m=DB.member, miles=state.payPref==='miles', tax=85000*s.pax;
+    const s=state.search, m=DB.member, miles=state.payPref==='miles', legs=state.legs, pax=ensurePax();
+    const fare=k=>legs[k].f.fares[legs[k].cabin], tax=85000*s.pax*legs.length;
+    const price=legs.reduce((t,L,k)=>t+fare(k).price,0), award=legs.reduce((t,L,k)=>t+fare(k).award,0);
+    const earn=legs.reduce((t,L)=>t+earnMiles(L.f.miles,L.cabin,m.tier)*s.pax,0), legFee=legroomCount()*3000;
     const PM=[ {n:'QPay',d:'Банкны аппаар QR уншуулах',i:'ph-qr-code',c:'blue'}, {n:'SocialPay',d:'Голомт банк',i:'ph-device-mobile',c:'violet'}, {n:'Карт',d:'Visa / Mastercard',i:'ph-credit-card',c:'orange'} ];
+    const lbl=k=>legs.length>1?(k?'Буцах':'Явах'):'Нислэг';
     S(topbar('Захиалга баталгаажуулах',"state.view='results';render()") + `
     <div class="wrap" style="margin-top:22px">
-      <div class="ticket"><div class="tk-top"><div class="row"><div class="tk-air"><span class="tk-logo"><i class="ph-fill ph-airplane-tilt"></i></span>MIAT · ${f.flight}</div><span class="chip info">${cabinMn(c)}</span></div>${routeHTML(f.from,f.to,f.dep,f.arr)}</div>
-        <div class="tk-sep"></div><div class="tk-bot"><div><small>Огноо</small><b>${mnShort(f.date)}</b></div><div><small>Зорчигч</small><b>${s.pax}</b></div><div><small>Ачаа</small><b>${c==='Business'?'2×32кг':'1×23кг'}</b></div></div></div>
-      <div class="section"><div class="sh"><h3>Зорчигч</h3></div>
-        <div class="card pax"><div class="avatar">${m.name[0]}</div><div style="flex:1;min-width:0"><b>${m.nameEn}</b><div class="s">Blue Sky · ${m.id}</div></div><span class="chip info"><i class="ph-fill ph-medal"></i>${m.tier}</span></div>
-        ${s.pax>1?`<p class="s" style="margin:10px 4px 0">+ ${s.pax-1} зорчигчийн паспортын мэдээллийг дараагийн алхамд оруулна</p>`:''}</div>
+      ${legs.map((L,k)=>{ const f=L.f, c=L.cabin; return `${legs.length>1?`<div class="leg-lbl"><i class="ph-bold ${k?'ph-airplane-landing':'ph-airplane-takeoff'}"></i>${k?'БУЦАХ':'ЯВАХ'}</div>`:''}
+      <div class="ticket" style="margin-bottom:${legs.length>1&&!k?'0':'0'}"><div class="tk-top"><div class="row"><div class="tk-air"><span class="tk-logo"><i class="ph-fill ph-airplane-tilt"></i></span>MIAT · ${f.flight}</div><span class="chip info">${cabinMn(c)}</span></div>${routeHTML(f.from,f.to,f.dep,f.arr)}</div>
+        <div class="tk-sep"></div><div class="tk-bot"><div><small>Огноо</small><b>${mnShort(f.date)}</b></div><div><small>Зорчигч</small><b>${s.pax}</b></div><div><small>Ачаа</small><b>${c==='Business'?'2×32кг':'1×23кг'}</b></div></div></div>`; }).join('')}
+      <div class="section"><div class="sh"><h3>Зорчигчид</h3><span class="s">${pax.filter(paxDone).length}/${s.pax} бөглөсөн</span></div>
+        <div class="card list">${pax.map((p,i)=>paxRowHTML(p,i)).join('')}</div></div>
       ${seatRowHTML()}
       <div class="section"><div class="sh"><h3>Төлбөрийн задаргаа</h3></div>
         <div class="card sum">
-          ${miles?`<div class="row"><span>Тийз</span><b>${fmt(fr.award)} миль</b></div><div class="row"><span>Татвар, хураамж</span><b>${mnt(tax)}</b></div>
-            <div class="row total"><span>Үлдэх миль</span><b>${fmt(m.miles-fr.award)}</b></div>`
-          :`<div class="row"><span>Тийзний үнэ</span><b>${mnt(fr.price)}</b></div><div class="row"><span>Татвар, хураамж</span><b>${mnt(tax)}</b></div>
-            <div class="row total"><b>Нийт</b><b style="font-size:19px">${mnt(fr.price+tax)}</b></div>
-            <div class="row" style="padding-bottom:0"><span style="color:var(--green);display:flex;gap:6px;align-items:center"><i class="ph-fill ph-coins"></i>Цуглуулах миль</span><b style="color:var(--green)">+${fmt(earnMiles(f.miles,c,m.tier)*s.pax)}</b></div>`}${seatFeeRow()}
+          ${miles ? `${legs.map((L,k)=>`<div class="row"><span>${lbl(k)} · ${s.pax} хүн</span><b>${fmt(fare(k).award)} миль</b></div>`).join('')}<div class="row"><span>Татвар, хураамж</span><b>${mnt(tax)}</b></div>${seatFeeRow()}
+            <div class="row total"><span>Үлдэх миль</span><b>${fmt(m.miles-award-legFee)}</b></div>`
+          : `${legs.map((L,k)=>`<div class="row"><span>${lbl(k)} · ${s.pax} хүн</span><b>${mnt(fare(k).price)}</b></div>`).join('')}<div class="row"><span>Татвар, хураамж</span><b>${mnt(tax)}</b></div>${seatFeeRow()}
+            <div class="row total"><b>Нийт</b><b style="font-size:19px">${mnt(price+tax)}</b></div>
+            <div class="row" style="padding-bottom:0"><span style="color:var(--green);display:flex;gap:6px;align-items:center"><i class="ph-fill ph-coins"></i>Цуглуулах миль</span><b style="color:var(--green)">+${fmt(earn)}</b></div>`}
         </div></div>
       <div class="section"><div class="sh"><h3>Төлбөрийн хэрэгсэл</h3></div>
         <div class="card list">${PM.map((p,i)=>`<label class="pm"><div class="tile sm ${p.c}"><i class="ph-duotone ${p.i}"></i></div><div style="flex:1"><b style="font-size:14px">${p.n}</b><div class="s">${p.d}</div></div><input type="radio" name="pm" value="${p.n}" ${i?'':'checked'}><span class="radio"></span></label>`).join('')}</div></div>
-      <button class="btn ${miles?'sun':''}" id="payBtn" style="margin-top:26px" onclick="confirmBooking()"><i class="ph-bold ph-lock-simple"></i>${miles?`${fmt(fr.award)} миль + ${mnt(tax)}`:`${mnt(fr.price+tax)} төлөх`}</button>
+      <button class="btn ${miles?'sun':''}" id="payBtn" style="margin-top:26px" onclick="confirmBooking()"><i class="ph-bold ph-lock-simple"></i>${miles?`${fmt(award)} миль + ${mnt(tax)}`:`${mnt(price+tax)} төлөх`}</button>
     </div>`);
   },
 
@@ -764,9 +776,9 @@ const VIEWS = {
       <div class="success"><i class="ph-fill ph-check-circle"></i></div>
       <h2 class="ttl" style="margin-top:22px">Захиалга амжилттай!</h2>
       <p class="s" style="margin-top:4px">Цахим тийз таны и-мэйл рүү илгээгдлээ</p>
-      <div class="pnr">PNR <b>${b.pnr}</b></div>
-      <div style="text-align:left;margin-top:24px">${ticketHTML(b)}</div>
-      ${b.earn?`<div class="card earn-note"><div class="tile sm green"><i class="ph-duotone ph-coins"></i></div><div><b>+${fmt(b.earn)} миль</b><div class="s">Нислэгийн дараа дансанд орно</div></div></div>`:'<div style="height:22px"></div>'}
+      ${(state.lastBookings||[b]).map(x=>`<div class="pnr" style="margin:16px 4px 0">PNR <b>${x.pnr}</b></div>`).join('')}
+      <div style="text-align:left;margin-top:24px">${(state.lastBookings||[b]).map(x=>ticketHTML(x)).join('<div style="height:14px"></div>')}</div>
+      ${(()=>{ const e=(state.lastBookings||[b]).reduce((t,x)=>t+(x.earn||0),0); return e?`<div class="card earn-note"><div class="tile sm green"><i class="ph-duotone ph-coins"></i></div><div><b>+${fmt(e)} миль</b><div class="s">Нислэгийн дараа дансанд орно</div></div></div>`:'<div style="height:22px"></div>'; })()}
       <button class="btn" onclick="go('trips')"><i class="ph-bold ph-ticket"></i>Миний аяллууд</button>
       <button class="btn ghost" onclick="go('home')">Нүүр хуудас</button>
     </div>`);
@@ -855,17 +867,31 @@ function doSearch(){
   const s=state.search;
   if(s.from===s.to) return toast('Хаанаас, хаашаа ижил байна','ph-warning-circle');
   if(s.from!=='ULN' && s.to!=='ULN') return toast('Mock: зөвхөн УБ-аас/руу','ph-warning-circle');
+  state.leg=0; state.legs=[]; state.seats=[[],[]]; state.seatLeg=0; state.seatPax=0; state.seatFilter=null; ensurePax();
   state.view='results'; render(); $('#screen').scrollTop=0;
 }
-function selectFare(i,cabin){ haptic(10); state.seat=null; state.seatFilter=null; state.selected=state.results[i]; state.cabin=cabin; state.view='checkout'; render(); $('#screen').scrollTop=0; }
+function selectFare(i,cabin){
+  haptic(10); const leg=state.leg||0; state.legs=state.legs||[]; state.legs[leg]={ f:state.results[i], cabin };
+  state.seats=state.seats||[[],[]]; state.seats[leg]=[]; state.seatFilter=null;
+  if(!isRound()) state.legs.length=1;
+  if(isRound() && leg===0){ state.leg=1; toast('Одоо буцах нислэгээ сонгоно уу','ph-airplane-landing'); render(); $('#screen').scrollTop=0; return; }
+  state.selected=state.legs[0].f; state.cabin=state.legs[0].cabin; state.seatLeg=0; state.seatPax=0; ensurePax();
+  state.view='checkout'; render(); $('#screen').scrollTop=0;
+}
 async function confirmBooking(){
+  const pax=ensurePax(), miss=pax.findIndex(p=>!paxDone(p));
+  if(miss>=0){ toast(`Зорчигч ${miss+1}-ийн мэдээлэл дутуу`,'ph-warning-circle'); return openPax(miss); }
   const btn=$('#payBtn'); btn.disabled=true; btn.innerHTML='<i class="ph-bold ph-spinner-gap"></i>Боловсруулж байна...';
   try{
-    const miles=state.payPref==='miles', s=state.search, fr=state.selected.fares[state.cabin];
-    const method=document.querySelector('input[name=pm]:checked').value;
-    const b=await API.createBooking({ flight:state.selected, cabin:state.cabin, pax:s.pax, payWith:miles?'miles':'money', memberId:DB.member.id });
-    await API.createPayment(b.pnr, method, (miles?0:fr.price)+85000*s.pax);
-    state.lastBooking=b; state.view='confirmed'; await render(); $('#screen').scrollTop=0; setTimeout(()=>confetti(),380);
+    const miles=state.payPref==='miles', s=state.search, legs=state.legs, method=document.querySelector('input[name=pm]:checked').value;
+    const out=[]; let total=0;
+    for(let k=0;k<legs.length;k++){
+      const L=legs[k];
+      out.push(await API.createBooking({ flight:L.f, cabin:L.cabin, pax:s.pax, payWith:miles?'miles':'money', memberId:DB.member.id, passengers:pax, seats:seatsOf(k) }));
+      total+=(miles?0:L.f.fares[L.cabin].price)+85000*s.pax;
+    }
+    await API.createPayment(out.map(b=>b.pnr).join(','), method, total);
+    state.lastBookings=out; state.lastBooking=out[0]; state.view='confirmed'; await render(); $('#screen').scrollTop=0; setTimeout(()=>confetti(),380);
   }catch(e){ toast(e.message,'ph-warning-circle'); btn.disabled=false; btn.textContent='Дахин оролдох'; }
 }
 async function doCheckin(pnr){ haptic(12); await API.checkIn(pnr); confetti({n:110,y:.7}); toast('Check-in амжилттай'); render(); }

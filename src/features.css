@@ -317,3 +317,23 @@
 .photo-car .photo-big{flex:0 0 100%;margin:0;height:260px;transform-origin:center}
 .photo-big img{object-position:center 60%}
 .stype .ph-img img{object-position:center 65%}
+
+/* ================= MULTI-PAX / ROUND TRIP ================= */
+.tseg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--ink-50);margin-bottom:12px}
+.tseg button{flex:1;height:38px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:6px;transition:background .3s,color .3s,box-shadow .3s}
+.tseg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(13,27,42,.12)}
+.grid2.one{grid-template-columns:1fr}
+.paxbar{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;margin-top:12px;scrollbar-width:none}
+.paxbar::-webkit-scrollbar{display:none}
+.pchip{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--card);box-shadow:var(--sh);border:2px solid transparent;font-size:12.5px;font-weight:700;transition:border-color .25s,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pchip.on{border-color:var(--blue)}
+.pchip .avatar{width:28px;height:28px;font-size:12px;box-shadow:none}
+.pchip .st{color:var(--blue);font-weight:800}
+.seat.mine{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
+.seat.mine .sl{opacity:1}
+.seat.biz.mine,.seat.pod.mine{border-radius:10px}
+.seat.biz.mine i,.seat.pod.mine i{opacity:0}
+.seat.biz.mine .sl,.seat.pod.mine .sl{font-size:13px}
+.leg-lbl{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.5px;margin:18px 4px 8px;display:flex;align-items:center;gap:6px}
+.leg-lbl:first-child{margin-top:0}
+.rcp button:disabled{cursor:not-allowed}

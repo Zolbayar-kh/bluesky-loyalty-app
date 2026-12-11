@@ -1,5 +1,5 @@
 // Offline cache — шинэ хувилбар гаргах бүрд VERSION-ийг ахиулна
-const VERSION = 'bluesky-v9';
+const VERSION = 'bluesky-v10';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

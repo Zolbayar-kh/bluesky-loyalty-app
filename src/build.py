@@ -5,7 +5,7 @@ tpl=open('/home/claude/src/template.html').read()
 v1=open('/tmp/v1.html').read()
 a=v1.rfind('/* ====', 0, v1.index('1. ТОХИРГОО')); b=v1.rfind('/* ====', 0, v1.index('5. UI'))
 core=v1[a:b].rstrip()
-html=tpl.replace('/*__CORE_JS__*/', core).replace('/*__FEATURES_CSS__*/', open('/home/claude/src/features.css').read()).replace('/*__FEATURES_JS__*/', open('/home/claude/src/features.js').read())
+html=tpl.replace('/*__CORE_JS__*/', core).replace('/*__FEATURES_CSS__*/', open('/home/claude/src/features.css').read()).replace('/*__FEATURES_JS__*/', (open('/home/claude/src/features.js').read()+open('/home/claude/src/trip.js').read()))
 names=sorted(set(re.findall(r'ph-([a-z0-9-]+)', html)) - {'fill','duotone','bold'})
 styles={'regular':('Phosphor','ph','Phosphor.woff2'),'fill':('Phosphor-Fill','ph-fill','Phosphor-Fill.woff2'),
         'duotone':('Phosphor-Duotone','ph-duotone','Phosphor-Duotone.woff2'),'bold':('Phosphor-Bold','ph-bold','Phosphor-Bold.woff2')}
