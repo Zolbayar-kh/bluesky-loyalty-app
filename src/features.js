@@ -72,10 +72,17 @@ const BADGES = [
 ];
 
 /* Суудлын зураг — TODO: MIAT-ын бодит зургийн замыг энд оруулна (жишээ: 'img/seat-business.jpg') */
-const SEAT_PHOTOS = { business:'', legroom:'', standard:'', window:'' };
+const SEAT_PHOTOS = {
+  business_789: ['img/business-787-1.jpg','img/business-787-2.jpg','img/business-787-3.jpg'],  // MIAT 787-9 бизнес
+  standard_789: ['img/economy-787-2.jpg','img/economy-787-1.jpg','img/economy-787-3.jpg'],   // MIAT 787-9 энгийн
+  window_789:   ['img/economy-787-1.jpg','img/economy-787-3.jpg'],
+  legroom_789:  ['img/economy-787-3.jpg','img/economy-787-2.jpg'],
+  business: [], legroom: [], standard: [], window: [],   // TODO: 737-800 зургууд
+};
+function photosOf(k){ const p=SEAT_PHOTOS[k+'_'+(state.ac||'')] || SEAT_PHOTOS[k] || []; return Array.isArray(p) ? p : (p ? [p] : []); }
 const SEAT_TYPES = [
   { k:'business', t:'Бизнес', d:'Бүрэн хэвтдэг · 2-2 байрлал', price:'Бизнес тийзэнд багтсан', g:'linear-gradient(135deg,#8B74FF,#4B2FC9)', ic:'ph-armchair',
-    feats:[['ph-arrows-out-line-vertical','Хөлийн зай 60"'],['ph-bed','180° хэвтдэг'],['ph-plug','Цахилгаан залгуур'],['ph-fork-knife','Тусгай цэс']] },
+    feats:[['ph-bed','180° бүрэн хэвтдэг'],['ph-television-simple','Хувийн дэлгэц'],['ph-plug','Залгуур, USB'],['ph-fork-knife','Тусгай цэс']] },
   { k:'legroom', t:'Хөлийн зай их', d:'Exit эгнээ · 7, 15-р эгнээ', price:'3,000 миль', g:'linear-gradient(135deg,#2DD4BF,#0E7C86)', ic:'ph-person-simple',
     feats:[['ph-arrows-out-line-vertical','Хөлийн зай 38"'],['ph-door-open','Гарцын ойр'],['ph-airplane-landing','Түрүүлж буух'],['ph-warning','15+ насны зорчигч']] },
   { k:'standard', t:'Энгийн', d:'3-3 байрлал', price:'Үнэгүй', g:'linear-gradient(135deg,#7FA8F5,#2D5FD6)', ic:'ph-seat',
@@ -222,7 +229,8 @@ function seatTypesFor(biz){
   return SEAT_TYPES.filter(t=>biz ? t.k!=='legroom' : t.k!=='business').map(t=>({ ...t,
     d: t.k==='business' ? (AC.layout.find(s=>s.cab==='business').pod ? '1-2-1 · бүрэн хэвтдэг pod' : '2-2 · өргөн суудал')
      : t.k==='legroom' ? `${legRows.join(', ')}-р эгнээ · exit/bulkhead`
-     : t.k==='standard' ? (eco[0].g.length===3 ? '3-3-3 байрлал' : '3-3 байрлал') : t.d }));
+     : t.k==='standard' ? (eco[0].g.length===3 ? '3-3-3 байрлал' : '3-3 байрлал')
+     : t.k==='window' ? `${eco[0].g.flat()[0]} ба ${eco[0].g.flat().slice(-1)[0]} суудлууд` : t.d }));
 }
 function facIcon(t){
   if(t==='lavA') return '<span class="fi wide"><i class="ph-fill ph-toilet"></i><i class="ph-bold ph-wheelchair"></i></span>';
@@ -230,7 +238,8 @@ function facIcon(t){
 }
 function photoHTML(k){
   const t=SEAT_TYPES.find(x=>x.k===k);
-  return SEAT_PHOTOS[k] ? `<img src="${SEAT_PHOTOS[k]}" alt="${t.t}" loading="lazy">` : `<div class="ph-ph" style="background:${t.g}"><i class="ph-duotone ${t.ic}"></i><span>Зураг удахгүй</span></div>`;
+  const p=photosOf(k);
+  return p.length ? `<img src="${p[0]}" alt="${t.t}" loading="lazy">` : `<div class="ph-ph" style="background:${t.g}"><i class="ph-duotone ${t.ic}"></i><span>Зураг удахгүй</span></div>`;
 }
 function seatRowHTML(){
   const s=state.seat;
@@ -438,10 +447,15 @@ function filterSeats(k,silent){
   if(first && !silent){ const sc=$('#screen'); sc.scrollTo({ top: first.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 220, behavior:'smooth' }); }
 }
 function seatPhoto(k){
-  const T=SEAT_TYPES.find(x=>x.k===k);
-  modal(`<div class="photo-big">${photoHTML(k)}</div><div class="row"><h3>${T.t}</h3><span class="chip info">${T.price}</span></div><p class="s" style="margin-top:4px">${T.d}</p>
+  const T=(state.ac ? seatTypesFor(k==='business').find(x=>x.k===k) : null) || SEAT_TYPES.find(x=>x.k===k);
+  const p=photosOf(k);
+  const gallery = p.length>1
+    ? `<div class="carousel photo-car">${p.map((src,i)=>`<div class="photo-big c-slide"><img src="${src}" alt="${T.t} ${i+1}" loading="lazy"></div>`).join('')}</div><div class="dots" style="margin:-8px 0 14px">${p.map(()=>'<i></i>').join('')}</div>`
+    : `<div class="photo-big">${photoHTML(k)}</div>`;
+  modal(`${gallery}<div class="row"><h3>${T.t}</h3><span class="chip info">${T.price}</span></div><p class="s" style="margin-top:4px">${T.d}</p>
     <div class="feat">${T.feats.map(([i,t])=>`<div><i class="ph-duotone ${i}"></i>${t}</div>`).join('')}</div>
-    <button class="btn" style="margin-top:18px" onclick="closeModal();setTimeout(()=>filterSeats('${k}'),250)">Энэ төрлийн суудлуудыг харах</button><button class="btn ghost" onclick="closeModal()">Хаах</button>`);
+    ${$('#fuselage') ? `<button class="btn" style="margin-top:18px" onclick="closeModal();setTimeout(()=>filterSeats('${k}'),250)">Энэ төрлийн суудлуудыг харах</button>` : ''}<button class="btn ghost" onclick="closeModal()">Хаах</button>`);
+  initCarousels('#modalRoot');
 }
 function confirmSeat(){ haptic(14); toast(`Суудал ${state.seat.id} сонгогдлоо`,'ph-seat'); state.view='checkout'; render(); $('#screen').scrollTop=0; }
 

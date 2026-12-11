@@ -312,3 +312,8 @@
 .exit-row span{background:#E11D2E;color:#fff;font-size:9px;font-weight:800;letter-spacing:1px;padding:3px 7px;border-radius:3px}
 .exit-row.door{margin:6px -8px}
 .cab-lbl{margin:16px 0 6px}
+
+.photo-car{gap:10px}
+.photo-car .photo-big{flex:0 0 100%;margin:0;height:260px;transform-origin:center}
+.photo-big img{object-position:center 60%}
+.stype .ph-img img{object-position:center 65%}
