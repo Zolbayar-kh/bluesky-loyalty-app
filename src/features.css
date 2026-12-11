@@ -240,3 +240,22 @@
 .srow .wing{top:-20px}
 .srow .wing.l{left:-74px} .srow .wing.r{right:-74px}
 .seat-panel .thumb .ph-ph span{display:none} .seat-panel .thumb .ph-ph i{font-size:34px}
+
+/* softer carousel shadows: room below so shadows are not clipped */
+.carousel{padding-top:10px!important;padding-bottom:40px!important;margin-top:-4px!important;margin-bottom:-26px!important}
+.carousel + .dots{position:relative;z-index:1}
+.promo{box-shadow:0 12px 26px -8px rgba(13,27,42,.28)!important}
+.dest{box-shadow:0 12px 24px -10px rgba(13,27,42,.3)}
+/* swipe-to-check-in */
+#ciSlide{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:default}
+#ciSlide:active{transform:none}
+#ciSlide .fill{position:absolute;left:6px;top:6px;bottom:6px;border-radius:999px;width:calc(54px + var(--k,0) * (100% - 66px));
+  background:linear-gradient(90deg,rgba(255,200,61,.08),rgba(255,200,61,.35));transition:width .45s cubic-bezier(.34,1.3,.64,1)}
+#ciSlide .knob{position:relative;z-index:2;touch-action:none;cursor:grab}
+#ciSlide.drag .knob{transition:none;cursor:grabbing;transform-origin:center}
+#ciSlide.drag .fill{transition:none}
+#ciSlide .sl-t,#ciSlide .sl-c{position:relative;z-index:1;transition:opacity .3s;pointer-events:none}
+#ciSlide.ok .knob{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(22,163,74,.45)}
+#ciSlide.ok .fill{background:rgba(22,163,74,.25)}
+#ciSlide.hint .knob{animation:hintk 1s cubic-bezier(.34,1.56,.64,1)}
+@keyframes hintk{0%,100%{transform:translateX(0)}35%{transform:translateX(44px)}}

@@ -247,7 +247,6 @@ b{font-weight:700}
 .tl-ev small{font-size:11.5px;opacity:.6;font-weight:600}
 .slide{margin-top:16px;width:100%;height:66px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;padding:6px;color:#fff}
 .knob{width:54px;height:54px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-size:23px;box-shadow:0 6px 18px rgba(255,200,61,.4);transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
-.slide:hover .knob{transform:translateX(8px)}
 .slide.done .knob{background:#fff}
 .sl-t{flex:1;text-align:center;font-weight:800;font-size:15px}
 .sl-c{width:54px;display:grid;place-items:center;opacity:.4;font-size:18px;animation:nudge 1.6s ease-in-out infinite}
@@ -790,7 +789,8 @@ const VIEWS = {
         <div class="th-route"><span>${h.from}</span><div class="th-path"><i class="ph-fill ph-airplane"></i></div><span>${h.to}</span></div>
         <div class="th-date"><b>${x.getDate()}</b> &nbsp;${x.getMonth()+1}-р сар, ${WDF[x.getDay()]}</div>
         <div class="tl">${steps.map(st=>`<div class="tl-row"><div class="tl-time">${st[0]}</div><div class="tl-ev"><i class="ph-duotone ${st[3]}"></i><div><b>${st[1]}</b><small>${st[2]}</small></div></div></div>`).join('')}</div>
-        <button class="slide ${ci?'done':''}" onclick="${ci?`showBP('${h.pnr}')`:`doCheckin('${h.pnr}')`}"><span class="knob"><i class="ph-bold ${ci?'ph-qr-code':'ph-check'}"></i></span><span class="sl-t">${ci?'Boarding pass харах':'Check-in хийх'}</span><span class="sl-c"><i class="ph-bold ph-caret-double-right"></i></span></button>
+        ${ci ? `<button class="slide done" onclick="showBP('${h.pnr}')"><span class="knob"><i class="ph-bold ph-qr-code"></i></span><span class="sl-t">Boarding pass харах</span><span class="sl-c"><i class="ph-bold ph-caret-double-right"></i></span></button>`
+             : `<div class="slide" id="ciSlide" data-pnr="${h.pnr}"><span class="fill"></span><span class="knob"><i class="ph-bold ph-arrow-right"></i></span><span class="sl-t">Шударч check-in хийх</span><span class="sl-c"><i class="ph-bold ph-caret-double-right"></i></span></div>`}
       </div>`;
     } else {
       html += `<div class="card" style="text-align:center;margin-top:24px;padding:36px 20px"><div class="tile blue" style="margin:0 auto 14px"><i class="ph-duotone ph-airplane-tilt"></i></div><b>Захиалга алга</b><p class="s" style="margin:4px 0 18px">Дараагийн аяллаа төлөвлөөрэй</p><button class="btn" onclick="go('book')">Тийз хайх</button></div>`;
@@ -798,7 +798,7 @@ const VIEWS = {
     if(rest.length) html += `<div class="section"><div class="sh"><h3>Бусад захиалга</h3></div>${rest.map(b=>ticketHTML(b, b.status==='Check-in хийсэн'
         ? `<button class="mini" onclick="showBP('${b.pnr}')"><i class="ph ph-qr-code"></i></button>`
         : `<button class="mini blue" onclick="doCheckin('${b.pnr}')">Check-in</button>`)).join('<div style="height:14px"></div>')}</div>`;
-    S(html+'</div>');
+    S(html+'</div>'); initSlide();
   },
 
   /* ---------- ШАГНАЛ ---------- */

@@ -330,7 +330,7 @@ Object.assign(VIEWS, {
       <div class="section"><div class="sh"><h3>Гишүүд</h3><span class="s">${all.length} хүн</span></div>
         <div class="card list">${all.map(x=>`<div class="mem"><div class="avatar" style="background:${x.c}">${x.name[0]}</div><div style="flex:1;min-width:0"><b style="font-size:14px">${x.name}</b><div class="s">${x.rel} · ${x.id}</div></div>
           <div style="text-align:right"><b style="font-size:14px">${fmt(x.miles)}</b><div class="s">миль</div></div>${x.rel!=='Та'?`<button class="mini blue" style="margin-left:10px;padding:0 11px" onclick="openGift('${x.id}')" aria-label="Бэлэглэх"><i class="ph-bold ph-gift"></i></button>`:''}</div>`).join('')}</div></div>
-      <div class="card" style="display:flex;gap:14px;align-items:center;margin-top:16px;background:var(--blue-50);box-shadow:none"><div class="tile" style="background:var(--card);color:var(--blue)"><i class="ph-duotone ph-lightbulb"></i></div><div class="s" style="color:var(--ink2)">Гэр бүлийн милийг нэгтгэж нэг шагналын тийз авах боломжтой болгоно. (MIAT-д санал болгох функц)</div></div>
+      <div class="card" style="display:flex;gap:14px;align-items:center;margin-top:16px;background:var(--blue-50);box-shadow:none"><div class="tile" style="background:var(--card);color:var(--blue)"><i class="ph-duotone ph-lightbulb"></i></div><div class="s" style="color:var(--ink2)">Гэр бүлийн милийг нэгтгэж нэг шагналын тийз авах боломжтой.</div></div>
     </div>`);
   },
 });
@@ -468,4 +468,24 @@ function myQR(){
   modal(`<div style="text-align:center"><div class="avatar xl" style="margin-bottom:10px">${m.name[0]}</div><h3>${m.name}</h3><p class="s" style="margin:4px 0 20px">${m.id}</p></div>
     ${qrGrid('gift-'+m.id)}<p class="s" style="text-align:center;margin-top:16px">Энэ кодыг уншуулж танд миль бэлэглэх боломжтой</p>
     <button class="btn ghost" style="margin-top:18px" onclick="closeModal()">Хаах</button>`);
+}
+
+/* ---------- Swipe-to-check-in ---------- */
+function initSlide(){
+  const sl=document.getElementById('ciSlide'); if(!sl) return;
+  const knob=sl.querySelector('.knob'), txt=sl.querySelector('.sl-t'), chev=sl.querySelector('.sl-c');
+  let x0=null, dx=0, max=0, buzz=false;
+  const reset=()=>{ knob.style.transform=''; txt.style.opacity=''; chev.style.opacity=''; sl.style.setProperty('--k',0); };
+  knob.addEventListener('pointerdown',e=>{ e.preventDefault(); x0=e.clientX; dx=0; max=sl.clientWidth-knob.offsetWidth-12; sl.classList.add('drag'); haptic(5); });
+  sl.addEventListener('pointerdown',e=>{ if(e.target.closest('.knob')) return; sl.classList.remove('hint'); void sl.offsetWidth; sl.classList.add('hint'); toast('Баруун тийш шударна уу','ph-hand-swipe-right'); });
+  const move=e=>{ if(x0==null) return; if(!sl.isConnected) return cleanup();
+    dx=Math.max(0,Math.min(max,e.clientX-x0)); const k=dx/max;
+    knob.style.transform=`translateX(${dx}px)`; txt.style.opacity=Math.max(0,1-k*1.4); chev.style.opacity=.4*(1-k); sl.style.setProperty('--k',k.toFixed(3));
+    if(k>.85 && !buzz){ haptic(14); buzz=true; } if(k<.8) buzz=false; };
+  const up=()=>{ if(x0==null) return; x0=null; sl.classList.remove('drag');
+    if(max && dx>=max*.85){ knob.style.transform=`translateX(${max}px)`; sl.style.setProperty('--k',1); sl.classList.add('ok'); knob.innerHTML='<i class="ph-bold ph-check"></i>';
+      txt.style.opacity=0; cleanup(); setTimeout(()=>doCheckin(sl.dataset.pnr),420); }
+    else reset(); };
+  const cleanup=()=>{ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); };
+  window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
 }
