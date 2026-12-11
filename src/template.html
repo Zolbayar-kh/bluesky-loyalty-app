@@ -411,7 +411,7 @@ b{font-weight:700}
   <div id="modalRoot"></div>
 </div>
 
-<aside class="dev">
+<aside class="dev" id="devPanel">
   <h2><i class="ph-duotone ph-plugs-connected"></i> API интеграцийн самбар</h2>
   <div class="sub">Апп-ын үйлдэл бүр ямар endpoint дуудаж байгааг харуулна. Одоо <b style="color:#FBBF24">mock</b> өгөгдлөөр ажиллаж байна. MIAT-ын API бэлэн болоход <code>CONFIG.USE_MOCK = false</code> болгож, <code>BASE_URL</code>-ийг солиход хангалттай.</div>
   <div class="cfg" id="cfgView"></div>
@@ -931,6 +931,11 @@ function renderCfg(){
   $('#cfgView').innerHTML=`<b>USE_MOCK</b>: ${CONFIG.USE_MOCK}<br><b>BASE_URL</b>: ${CONFIG.BASE_URL}<br><b>BOOKING_URL</b>: ${CONFIG.BOOKING_URL}<br><b>API_KEY</b>: ${CONFIG.API_KEY||'(хоосон)'}`;
   $('#mockBtn').classList.toggle('on',CONFIG.USE_MOCK); $('#liveBtn').classList.toggle('on',!CONFIG.USE_MOCK);
 }
+// API самбар: түр нуусан. Буцааж харуулах бол SHOW_DEV_PANEL = true, эсвэл компьютер дээр Shift + D
+const SHOW_DEV_PANEL = false;
+function setDevPanel(on){ $('#devPanel').style.display = on ? '' : 'none'; }
+setDevPanel(SHOW_DEV_PANEL);
+document.addEventListener('keydown',e=>{ if(e.shiftKey && (e.key==='D'||e.key==='d') && !/input|select|textarea/i.test(e.target.tagName)) setDevPanel($('#devPanel').style.display==='none'); });
 $('#mockBtn').onclick=()=>{ CONFIG.USE_MOCK=true; renderCfg(); render(); };
 $('#liveBtn').onclick=()=>{ CONFIG.USE_MOCK=false; renderCfg(); render(); };
 
