@@ -447,7 +447,6 @@ b{font-weight:700}
 .phone.dark .statusbar{color:#fff;background:none}
 .screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:120px;scrollbar-width:none}
 .screen::-webkit-scrollbar{display:none}
-.screen > *{animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* ---------- Layout ---------- */
@@ -489,7 +488,7 @@ b{font-weight:700}
 .btn.ghost{background:#fff;color:var(--ink);box-shadow:var(--sh);margin-top:10px}
 .spinner{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:70px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
-.hscroll{display:flex;gap:14px;overflow-x:auto;padding:4px 20px 10px;margin:0 -20px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:20px}
+.hscroll{position:relative;display:flex;gap:14px;overflow-x:auto;padding:4px 20px 10px;margin:0 -20px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:20px}
 .hscroll::-webkit-scrollbar{display:none}
 .hscroll > *{scroll-snap-align:start}
 
@@ -589,8 +588,8 @@ b{font-weight:700}
 
 .dest{flex:0 0 158px;height:214px;border-radius:28px;position:relative;overflow:hidden;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;box-shadow:var(--sh)}
 .dest::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,20,40,.45))}
-.dest .art{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:92px;color:rgba(255,255,255,.92);filter:drop-shadow(0 8px 16px rgba(0,0,0,.15));transition:transform .4s}
-.dest:hover .art{transform:translateX(-50%) scale(1.08) rotate(-3deg)}
+.dest .art{position:absolute;top:30px;left:50%;font-size:92px;color:rgba(255,255,255,.92);filter:drop-shadow(0 8px 16px rgba(0,0,0,.15))}
+.dest .art{transform:translateX(calc(-50% + var(--d,0) * -28px)) rotate(calc(var(--d,0) * -8deg))}
 .dest > *:not(.art){position:relative}
 .glass-btn{position:absolute!important;top:12px;right:12px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#fff;
   background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:2;transition:.2s}
@@ -747,6 +746,48 @@ b{font-weight:700}
 .log .m{display:inline-block;width:46px;font-weight:700}
 .log .GET{color:#4ADE80} .log .POST{color:#FACC15} .log .PUT{color:#60A5FA}
 .log .p{color:#E2E8F0} .log .s2{color:#64748B;font-size:10.5px;margin-top:3px;white-space:pre-wrap;word-break:break-all}
+
+/* ---------- Motion system ---------- */
+.in{animation:rise .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+.ticket,.rw,.promo,.btn,.icon-btn,.chip-b,.dchip,.fare,.pill-glass,.round-glass,.slide,.ben-c,.qa .tile{-webkit-tap-highlight-color:transparent;
+  transition:transform .6s cubic-bezier(.34,1.56,.64,1),background .3s,box-shadow .3s,opacity .3s,border-color .3s}
+.ticket:active,.rw:active,.btn:active,.icon-btn:active,.chip-b:active,.dchip:active,.fare:active:not(:disabled),.pill-glass:active,.round-glass:active,.slide:active,.ben-c:active{transform:scale(.95);transition-duration:.18s}
+.qa button:active .tile{transform:scale(.88);transition-duration:.18s}
+.mrow{transition:background .25s,padding .35s cubic-bezier(.34,1.56,.64,1)} .mrow:active{padding-left:6px}
+.progress div{animation:grow 1.4s cubic-bezier(.16,1,.3,1) .35s both} @keyframes grow{from{width:0}}
+
+.carousel{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 20px 14px;margin:0 -20px;
+  scroll-padding-inline:20px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.carousel::-webkit-scrollbar{display:none}
+.carousel > *{scroll-snap-align:start;flex-shrink:0}
+.c-slide{will-change:transform;transform:scale(calc(1 - var(--p,0) * .07));opacity:calc(1 - var(--p,0) * .35);transform-origin:left center}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:2px}
+.dots i{width:7px;height:7px;border-radius:7px;background:#CDD5E1;cursor:pointer;transition:width .5s cubic-bezier(.34,1.56,.64,1),background .3s}
+.dots i.on{width:24px;background:var(--ink)}
+.promo{flex:0 0 86%!important;height:158px;border-radius:28px;color:#fff;padding:18px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
+  box-shadow:0 14px 30px rgba(13,27,42,.16)}
+.promo.lg{height:180px}
+.promo .art{position:absolute;right:-6px;top:-4px;font-size:128px;color:rgba(255,255,255,.88);transform:translateX(calc(var(--d,0) * -36px)) rotate(calc(-8deg + var(--d,0) * 10deg));pointer-events:none}
+.promo.lg .art{font-size:150px}
+.promo > *:not(.art){position:relative}
+.promo .ah-t{font-size:19px}
+.promo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 10% 0%,rgba(255,255,255,.28),transparent 45%);pointer-events:none}
+
+.nav{transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.nav.hide{transform:translate(-50%,160%)}
+.nav-ind{position:absolute;left:0;top:7px;height:52px;border-radius:999px;background:var(--ink);z-index:0;box-shadow:0 6px 16px rgba(13,27,42,.25);
+  transition:transform .55s cubic-bezier(.34,1.3,.64,1),width .55s cubic-bezier(.34,1.3,.64,1)}
+.nav button{position:relative;z-index:1}
+.nav button.on{background:transparent!important}
+.modal{transition:transform .45s cubic-bezier(.16,1,.3,1);touch-action:pan-x;user-select:none;-webkit-user-select:none}
+.modal-bg{transition:background .3s}
+.modal-bg.closing{animation:fadeout .32s forwards}
+.modal-bg.closing .modal{transform:translateY(105%)!important;transition:transform .32s cubic-bezier(.4,0,1,1)!important}
+@keyframes fadeout{to{opacity:0}}
+.toast{transition:opacity .3s,transform .55s cubic-bezier(.34,1.56,.64,1)}
+.w-card{transition:none} .w-card:hover{transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 @media (max-width:860px){
   body{padding:0;background:var(--bg)}
@@ -988,15 +1029,55 @@ const state = { tab:'home', view:null, search:{ from:'ULN', to:'NRT', date:'', p
 const TABS = [ ['home','Нүүр','ph-house'], ['book','Захиалах','ph-airplane-tilt'], ['trips','Аяллууд','ph-ticket'], ['rewards','Шагнал','ph-gift'], ['profile','Профайл','ph-user-circle'] ];
 function renderTabs(){
   const bar=$('#nav');
-  if(!bar.children.length) bar.innerHTML = TABS.map(([k,l,i]) => `<button data-k="${k}" onclick="go('${k}')" aria-label="${l}"><i class="ph ${i} i-r"></i><i class="ph-fill ${i} i-f"></i><span>${l}</span></button>`).join('');
+  if(!bar.children.length) bar.innerHTML = '<span class="nav-ind"></span>' + TABS.map(([k,l,i]) => `<button data-k="${k}" onclick="go('${k}')" aria-label="${l}"><i class="ph ${i} i-r"></i><i class="ph-fill ${i} i-f"></i><span>${l}</span></button>`).join('');
   bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.k===state.tab));
+  const t0=performance.now(); (function follow(){ moveInd(); if(performance.now()-t0<600) requestAnimationFrame(follow); })();
 }
-function go(tab, view=null){ state.tab=tab; state.view=view; renderTabs(); render(); $('#screen').scrollTop=0; }
-const S = html => { $('#screen').innerHTML = html; };
+function moveInd(){ const bar=$('#nav'), ind=bar.querySelector('.nav-ind'), on=bar.querySelector('button.on'); if(!on||!ind) return;
+  ind.style.width=on.offsetWidth+'px'; ind.style.transform=`translateX(${on.offsetLeft}px)`; }
+function go(tab, view=null){ state.tab=tab; state.view=view; renderTabs(); $('#nav').classList.remove('hide'); render(); $('#screen').scrollTop=0; }
+const S = html => { $('#screen').innerHTML = html; animateIn(); initCarousels(); countUps(); };
+function animateIn(){
+  document.querySelectorAll('#screen > :not(.wrap), #screen > .wrap > *').forEach((el,i)=>{ el.style.animationDelay=Math.min(i,9)*60+'ms'; el.classList.add('in'); });
+}
+function countUps(){
+  document.querySelectorAll('#screen [data-count]').forEach(el=>{
+    const to=+el.dataset.count, t0=performance.now(), d=1200;
+    const f=t=>{ const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,4); el.textContent=fmt(Math.round(to*e)); if(k<1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+}
+function initCarousels(){
+  document.querySelectorAll('#screen .carousel').forEach(track=>{
+    const slides=[...track.children], dots=track.nextElementSibling?.classList.contains('dots') ? track.nextElementSibling : null;
+    const upd=()=>{ const r=track.getBoundingClientRect(), anchor=r.left+20; let best=0, bd=1e9;
+      slides.forEach((sl,i)=>{ const b=sl.getBoundingClientRect(), d=(b.left-anchor)/(b.width+12);
+        sl.style.setProperty('--p', Math.min(1,Math.abs(d)).toFixed(3)); sl.style.setProperty('--d', Math.max(-1,Math.min(1,d)).toFixed(3));
+        if(Math.abs(d)<bd){ bd=Math.abs(d); best=i; } });
+      if(track.scrollLeft+track.clientWidth>=track.scrollWidth-4) best=slides.length-1;
+      track._idx=best; if(dots) [...dots.children].forEach((x,i)=>x.classList.toggle('on',i===best)); };
+    let raf; track.addEventListener('scroll',()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(upd); },{passive:true}); upd();
+    if(dots) [...dots.children].forEach((x,i)=>x.onclick=()=>goSlide(track,i));
+    if(track.dataset.auto){
+      const hold=()=>{ track._hold=true; clearTimeout(track._ht); track._ht=setTimeout(()=>track._hold=false,7000); };
+      ['pointerdown','touchstart','wheel'].forEach(ev=>track.addEventListener(ev,hold,{passive:true}));
+      const t=setInterval(()=>{ if(!document.body.contains(track)) return clearInterval(t); if(track._hold||document.hidden) return; goSlide(track,(track._idx+1)%slides.length); }, +track.dataset.auto);
+    }
+  });
+}
+function goSlide(track,i){ const sl=track.children[i]; track.scrollTo({ left: sl.offsetLeft-20, behavior:'smooth' }); }
 function loading(){ S('<div class="spinner"></div>'); }
 function toast(msg, icon='ph-check-circle'){ const t=$('#toast'); t.innerHTML=`<i class="ph-fill ${icon}"></i>${msg}`; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
-function modal(html){ $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
-function closeModal(){ $('#modalRoot').innerHTML=''; }
+function modal(html){
+  $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+  const m=$('#modalRoot .modal'), bg=m.parentElement; let y0=null, dy=0;
+  m.addEventListener('pointerdown',e=>{ if(m.scrollTop>0) return; y0=e.clientY; dy=0; });
+  const move=e=>{ if(y0==null) return; dy=Math.max(0,e.clientY-y0); if(dy<6) return; m.style.transition='none'; m.style.transform=`translateY(${dy}px)`; bg.style.background=`rgba(13,27,42,${(.35*(1-Math.min(dy/320,1))).toFixed(3)})`; };
+  const up=()=>{ if(y0==null) return; y0=null; m.style.transition=''; if(dy>110) closeModal(); else { m.style.transform=''; bg.style.background=''; } };
+  window.addEventListener('pointermove',move); window.addEventListener('pointerup',up,{once:false});
+  bg._cleanup=()=>{ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); };
+}
+function closeModal(){ const bg=$('#modalRoot .modal-bg'); if(!bg) return; bg._cleanup&&bg._cleanup(); bg.classList.add('closing'); setTimeout(()=>{ if(bg.isConnected) $('#modalRoot').innerHTML=''; },320); }
 const topbar = (title, back, right) => `<div class="topbar"><button class="icon-btn" onclick="${back}"><i class="ph-bold ph-caret-left"></i></button><h2>${title}</h2>${right||'<span style="width:46px"></span>'}</div>`;
 
 async function render(){
@@ -1042,12 +1123,24 @@ function txRow(t){
 }
 function destCard(c){
   const d=DEST[c], a=AIRPORTS[c], miles=state.payPref==='miles';
-  return `<div class="dest" style="background:${d.g}" onclick="state.search.from='ULN';state.search.to='${c}';doSearch()">
+  return `<div class="dest c-slide" style="background:${d.g}" onclick="state.search.from='ULN';state.search.to='${c}';doSearch()">
     <i class="ph-duotone ${d.ic} art"></i>
     <button class="glass-btn" onclick="event.stopPropagation();this.classList.toggle('liked')"><i class="ph-fill ph-heart"></i></button>
     <div class="d-sub">${d.sub}</div><div class="d-city">${a.city}</div>
     <div class="d-price">${miles ? fmt(awardMiles(a.mi,'Economy'))+' миль' : mnt(a.price)+'-аас'}</div>
   </div>`;
+}
+
+function promos(m,ti){ return [
+  { t:'Токио чиглэлд 2x миль', s:'12-р сарын 31 хүртэл захиалбал', tag:'🔥 Хязгаартай', g:'linear-gradient(135deg,#FF8FA3 0%,#7C6CF2 100%)', ic:'ph-mountains', act:"state.search.from='ULN';state.search.to='NRT';state.payPref='money';go('book')" },
+  { t:'Шагналын тийз −30%', s:'Ази чиглэлүүдэд милээр', tag:'✦ Миль', g:'linear-gradient(135deg,#FFB547 0%,#F2711C 100%)', ic:'ph-ticket', act:"state.payPref='miles';go('book')" },
+  { t:'Түнш буудалд 3x миль', s:'Улаанбаатар · Сөүл · Токио', tag:'🏨 Түнш', g:'linear-gradient(135deg,#4FD1C5 0%,#2563D9 100%)', ic:'ph-bed', act:"state.rwCat='partner';go('rewards')" },
+  ti.next ? { t:`${ti.next.name} түвшинд ойртлоо`, s:`Дахиад ${fmt(ti.left)} миль`, tag:'👑 Түвшин', g:'linear-gradient(135deg,#46587E 0%,#0D1B2A 100%)', ic:'ph-crown-simple', act:"go('profile')" } : null,
+].filter(Boolean); }
+function promoHTML(p, lg){
+  return `<div class="promo c-slide ${lg===true?'lg':''}" style="background:${p.g}" onclick="${p.act}"><i class="ph-duotone ${p.ic} art"></i>
+    <span class="ah-tag">${p.tag}</span>
+    <div class="ah-bot"><div><div class="ah-t">${p.t}</div><div class="ah-s">${p.s}</div></div><span class="round-glass"><i class="ph-bold ph-arrow-up-right"></i></span></div></div>`;
 }
 
 /* =====================================================================
@@ -1071,7 +1164,7 @@ const VIEWS = {
       </div>
       <div class="w-pocket">
         <div class="row" style="position:relative;z-index:1"><div class="w-lbl">Нийт миль</div><div class="w-lbl" style="letter-spacing:1.5px">•••• ${m.id.slice(-4)}</div></div>
-        <div class="w-amt" style="position:relative;z-index:1">${state.hide?'••••••':fmt(m.miles)}<span>миль</span></div>
+        <div class="w-amt" style="position:relative;z-index:1">${state.hide?'••••••':`<span data-count="${m.miles}" style="font-size:inherit;opacity:1;margin:0;font-weight:800;letter-spacing:-1px">${fmt(m.miles)}</span>`}<span>миль</span></div>
         <div class="row" style="margin-top:18px">
           <button class="pill-glass" onclick="state.payPref='miles';go('book')"><i class="ph-bold ph-plus"></i>Милээр нисэх</button>
           <div style="display:flex;gap:8px"><button class="round-glass" onclick="showCard()" aria-label="QR"><i class="ph ph-qr-code"></i></button><button class="round-glass" onclick="state.hide=!state.hide;render()" aria-label="Нуух"><i class="ph ${state.hide?'ph-eye':'ph-eye-slash'}"></i></button></div>
@@ -1093,7 +1186,9 @@ const VIEWS = {
         <button onclick="go('home','history')"><span class="tile violet"><i class="ph-duotone ph-chart-line-up"></i></span>Түүх</button>
         <button onclick="go('home','claim')"><span class="tile green"><i class="ph-duotone ph-file-plus"></i></span>Миль нэхэх</button>
       </div>
-      ${up ? `<div class="section"><div class="sh"><h3>Идэвхтэй тийз</h3><a onclick="go('trips')">Бүгд</a></div>${ticketHTML(up)}</div>` : ''}
+      <div class="section"><div class="sh"><h3>Онцлох санал</h3><a onclick="go('rewards')">Бүгд</a></div>
+        <div class="carousel" data-auto="4500">${promos(m,ti).map(promoHTML).join('')}</div><div class="dots">${promos(m,ti).map(()=>'<i></i>').join('')}</div></div>
+      ${up ? `<div class="section"><div class="sh"><h3>Идэвхтэй тийз</h3><a onclick="go('trips')">Бүгд</a></div><div onclick="go('trips')" style="cursor:pointer">${ticketHTML(up)}</div></div>` : ''}
       <div class="section"><div class="sh"><h3>Сүүлийн гүйлгээ</h3><a onclick="go('home','history')">Бүгд</a></div>
         <div class="card list">${tx.slice(0,4).map(txRow).join('')}</div></div>
     </div>`);
@@ -1166,7 +1261,7 @@ const VIEWS = {
       <button class="btn ${miles?'sun':''}" style="margin-top:16px" onclick="doSearch()"><i class="ph-bold ph-magnifying-glass"></i>Нислэг хайх</button>
     </div>
     <div class="wrap"><div class="section"><div class="sh"><h3>Түгээмэл чиглэл</h3><a onclick="toast('Бүх чиглэл — удахгүй','ph-globe')">Бүгд</a></div>
-      <div class="hscroll">${POPULAR.map(destCard).join('')}</div></div></div>`);
+      <div class="carousel">${POPULAR.map(destCard).join('')}</div></div></div>`);
   },
 
   async results(){
@@ -1179,6 +1274,7 @@ const VIEWS = {
     const intro = `<p class="s" style="text-align:center;margin-top:6px">${AIRPORTS[s.from].city} → ${AIRPORTS[s.to].city} · ${s.pax} зорчигч · ${miles?'Милээр':'Мөнгөөр'}</p>`;
     S(head + `<div class="wrap">${intro}${strip}<div class="spinner"></div></div>`);
     const res = await API.searchFlights(s); state.results=res;
+    requestAnimationFrame(()=>{ const on=document.querySelector('.dchip.on'); if(on) on.parentElement.scrollTo({left:on.offsetLeft-(on.parentElement.clientWidth-on.offsetWidth)/2,behavior:'smooth'}); });
     S(head + `<div class="wrap">${intro}${strip}
       ${miles?`<div class="card row" style="margin-top:18px;background:var(--sun-50);box-shadow:none;padding:14px 18px"><span style="font-weight:700;display:flex;gap:8px;align-items:center"><i class="ph-fill ph-coin" style="color:var(--sun-d);font-size:20px"></i>Таны үлдэгдэл</span><b>${fmt(m.miles)} миль</b></div>`:''}
       <div class="section" style="margin-top:18px">
@@ -1267,14 +1363,14 @@ const VIEWS = {
     loading();
     const [rw, m] = await Promise.all([API.getRewards(), API.getProfile()]);
     const cat=state.rwCat, list=rw.filter(r=>cat==='all'||r.cat===cat);
-    S(`<div class="top"><div><div class="s">Милээ зарцуулах</div><h1 class="ttl">Шагнал</h1></div><div class="bal"><i class="ph-fill ph-coin"></i>${fmt(m.miles)}</div></div>
+    S(`<div class="top"><div><div class="s">Милээ зарцуулах</div><h1 class="ttl">Шагнал</h1></div><div class="bal"><i class="ph-fill ph-coin"></i><span data-count="${m.miles}">${fmt(m.miles)}</span></div></div>
     <div class="wrap">
       <div class="chips">${[['all','Бүгд','ph-squares-four'],['flight','Нислэг','ph-airplane-tilt'],['partner','Түнш','ph-storefront']].map(([k,l,i])=>`<button class="chip-b ${cat===k?'on':''}" onclick="state.rwCat='${k}';render()"><i class="ph${cat===k?'-fill':''} ${i}"></i>${l}</button>`).join('')}</div>
-      <div class="award-hero" onclick="state.payPref='miles';go('book')">
-        <i class="ph-duotone ph-airplane-in-flight art"></i>
-        <div class="ah-tag">✦ Шагналын тийз</div>
-        <div class="ah-bot"><div><div class="ah-t">Милээрээ нисээрэй</div><div class="ah-s">Сөүл 25,000 милээс эхэлнэ</div></div><span class="round-glass"><i class="ph-bold ph-arrow-up-right"></i></span></div>
-      </div>
+      <div style="margin-top:18px"><div class="carousel" data-auto="5000">${[
+        { t:'Милээрээ нисээрэй', s:'Сөүл 25,000 милээс эхэлнэ', tag:'✦ Шагналын тийз', g:'linear-gradient(160deg,#9CC8FF 0%,#3F78E8 55%,#1C49B8 100%)', ic:'ph-airplane-in-flight', act:"state.payPref='miles';go('book')" },
+        { t:'Бизнес рүү ахиулах', s:'20,000 милээр тав тухтай нис', tag:'👑 Upgrade', g:'linear-gradient(160deg,#F6D47A 0%,#D79A1E 60%,#9A6A0C 100%)', ic:'ph-crown-simple', act:"askRedeem('r1')" },
+        { t:'Түнш ресторанууд', s:'6,000 милээр 50,000₮ ваучер', tag:'🍽️ Түнш', g:'linear-gradient(160deg,#FF9A8B 0%,#E5484D 60%,#9B1C3A 100%)', ic:'ph-fork-knife', act:"state.rwCat='partner';render()" },
+      ].map(p=>promoHTML(p,true)).join('')}</div><div class="dots"><i></i><i></i><i></i></div></div>
       <div class="section"><div class="sh"><h3>${cat==='partner'?'Түнш байгууллага':cat==='flight'?'Нислэгийн үйлчилгээ':'Бүх шагнал'}</h3><span class="s">${list.length} санал</span></div>
         <div class="rw-grid">${list.map(r=>{ const ok=m.miles>=r.cost;
           return `<div class="rw ${ok?'':'dis'}" onclick="${ok?`askRedeem('${r.id}')`:`toast('Миль хүрэлцэхгүй','ph-warning-circle')`}">
@@ -1299,7 +1395,7 @@ const VIEWS = {
     <div class="wrap">
       <div class="card stats"><div><b>14</b><small>Нислэг</small></div><div><b>${(m.miles/1000).toFixed(1)}K</b><small>Миль</small></div><div><b>6</b><small>Улс</small></div></div>
       <div class="section"><div class="sh"><h3>${m.tier} давуу тал</h3></div>
-        <div class="hscroll">${BEN[m.tier].map(([i,t])=>`<div class="ben-c"><div class="tile sm blue"><i class="ph-duotone ${i}"></i></div>${t}</div>`).join('')}</div></div>
+        <div class="carousel">${BEN[m.tier].map(([i,t])=>`<div class="ben-c c-slide"><div class="tile sm blue"><i class="ph-duotone ${i}"></i></div>${t}</div>`).join('')}</div></div>
       <div class="section"><div class="card list">${MENU.map(([i,t,c,sub])=>`<div class="mrow" onclick="toast('${t}','ph-info')"><div class="tile sm ${c}"><i class="ph-duotone ${i}"></i></div><span>${t}</span>${sub?`<small>${sub}</small>`:''}<i class="ph-bold ph-caret-right car"></i></div>`).join('')}</div></div>
     </div>`);
   },
@@ -1389,6 +1485,16 @@ function renderCfg(){
 $('#mockBtn').onclick=()=>{ CONFIG.USE_MOCK=true; renderCfg(); render(); };
 $('#liveBtn').onclick=()=>{ CONFIG.USE_MOCK=false; renderCfg(); render(); };
 
+let lastY=0;
+$('#screen').addEventListener('scroll',e=>{
+  const y=e.target.scrollTop, nav=$('#nav');
+  if(y>lastY+6 && y>90) nav.classList.add('hide'); else if(y<lastY-6 || y<40) nav.classList.remove('hide');
+  lastY=y;
+  if((state.view||state.tab)==='book') $('#phone').classList.toggle('dark', y<210);
+  const c=document.querySelector('#screen .w-card');
+  if(c) c.style.transform=`translateY(${Math.min(y*.4,64).toFixed(1)}px) scale(${(1-Math.min(y,160)/1800).toFixed(4)})`;
+},{passive:true});
+window.addEventListener('resize',moveInd);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async function init(){
   const n=new Date(); $('#clock').textContent=`${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}`;
