@@ -23,7 +23,7 @@
   --green:#16A34A; --green-50:#E7F7EE; --red:#E5484D; --red-50:#FDECEC;
   --violet:#7457F5; --violet-50:#F0ECFF; --orange:#F2711C; --orange-50:#FFF0E5; --teal:#0EA5A4; --teal-50:#E3F7F6;
   --sh:0 1px 2px rgba(13,27,42,.04),0 10px 30px rgba(13,27,42,.06);
-  --r:24px;
+  --r:24px; --ink-50:#EEF1F5; --line2:#D6DDE7; --on-ink:#fff; --btn1:#2D6BEA; --btn2:#1A53CC; --btn-c:#fff; --btn-sh:rgba(31,94,219,.32);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Manrope Variable",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#E4E9F0;color:var(--ink);
@@ -36,7 +36,7 @@ b{font-weight:700}
 .phone{width:390px;height:820px;background:var(--bg);border-radius:52px;position:relative;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;
   box-shadow:0 0 0 9px #0E1117,0 0 0 11px #3B4252,0 40px 80px rgba(13,27,42,.35)}
 .statusbar{position:absolute;top:0;left:0;right:0;height:48px;padding:0 30px 0 34px;display:flex;justify-content:space-between;align-items:center;
-  font-size:14px;font-weight:700;z-index:30;color:var(--ink);pointer-events:none;transition:color .3s;background:linear-gradient(var(--bg) 55%,rgba(242,245,249,0))}
+  font-size:14px;font-weight:700;z-index:30;color:var(--ink);pointer-events:none;transition:color .3s;background:linear-gradient(var(--bg) 55%,transparent)}
 .statusbar .sb-ic{display:flex;gap:5px;font-size:15px}
 .statusbar .proto{font-size:9px;font-weight:800;letter-spacing:1px;background:var(--orange);color:#fff;padding:3px 8px;border-radius:20px}
 .phone.dark .statusbar{color:#fff;background:none}
@@ -57,7 +57,7 @@ b{font-weight:700}
 .top{display:flex;justify-content:space-between;align-items:center;padding:60px 20px 0}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:58px 20px 0;gap:12px}
 .topbar h2{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
-.icon-btn{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:var(--sh);display:grid;place-items:center;font-size:21px;position:relative;flex-shrink:0;transition:transform .2s}
+.icon-btn{width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-size:21px;position:relative;flex-shrink:0;transition:transform .2s}
 .icon-btn:active{transform:scale(.92)}
 .icon-btn .dot{position:absolute;top:11px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid #fff}
 .icon-btn.dark{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.14)}
@@ -65,22 +65,22 @@ b{font-weight:700}
 .hello small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
 .hello b{font-size:18px;font-weight:800;letter-spacing:-.3px}
 .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#FFD66B,#FF8A3D);display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;flex-shrink:0;box-shadow:0 4px 12px rgba(255,138,61,.3)}
-.avatar.xl{width:88px;height:88px;font-size:34px;margin:0 auto;border:4px solid #fff}
+.avatar.xl{width:88px;height:88px;font-size:34px;margin:0 auto;border:4px solid var(--card)}
 
 .tile{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:25px;flex-shrink:0}
 .tile.sm{width:42px;height:42px;border-radius:14px;font-size:21px}
 .blue{background:var(--blue-50);color:var(--blue)} .sun{background:var(--sun-50);color:var(--sun-d)} .green{background:var(--green-50);color:var(--green)}
 .red{background:var(--red-50);color:var(--red)} .violet{background:var(--violet-50);color:var(--violet)} .orange{background:var(--orange-50);color:var(--orange)}
-.teal{background:var(--teal-50);color:var(--teal)} .ink{background:#EEF1F5;color:var(--ink2)}
+.teal{background:var(--teal-50);color:var(--teal)} .ink{background:var(--ink-50);color:var(--ink2)}
 
 .chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
-.chip.ok{background:var(--green-50);color:var(--green)} .chip.info{background:var(--blue-50);color:var(--blue)} .chip.ink{background:#EEF1F5;color:var(--ink2)}
+.chip.ok{background:var(--green-50);color:var(--green)} .chip.info{background:var(--blue-50);color:var(--blue)} .chip.ink{background:var(--ink-50);color:var(--ink2)}
 
-.btn{width:100%;height:56px;border-radius:999px;background:linear-gradient(180deg,#2D6BEA,#1A53CC);color:#fff;font-weight:800;font-size:15.5px;
-  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px rgba(31,94,219,.32);transition:transform .15s}
+.btn{width:100%;height:56px;border-radius:999px;background:linear-gradient(180deg,var(--btn1),var(--btn2));color:var(--btn-c);font-weight:800;font-size:15.5px;
+  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px var(--btn-sh);transition:transform .15s}
 .btn:active{transform:scale(.98)} .btn:disabled{opacity:.55}
 .btn.sun{background:linear-gradient(180deg,#FFD25C,#FFBE1F);color:var(--ink);box-shadow:0 10px 24px rgba(255,190,31,.38)}
-.btn.ghost{background:#fff;color:var(--ink);box-shadow:var(--sh);margin-top:10px}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:var(--sh);margin-top:10px}
 .spinner{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:70px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hscroll{position:relative;display:flex;gap:14px;overflow-x:auto;padding:4px 20px 10px;margin:0 -20px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:20px}
@@ -123,7 +123,7 @@ b{font-weight:700}
 .qa button:active .tile{transform:scale(.92)}
 
 /* ---------- Ticket ---------- */
-.ticket{background:#fff;border-radius:26px;box-shadow:var(--sh);position:relative}
+.ticket{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative}
 .tk-top{padding:18px 20px 16px}
 .tk-air{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .tk-logo{width:28px;height:28px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px}
@@ -134,16 +134,16 @@ b{font-weight:700}
 .tk-line{flex:1;margin:0 14px;text-align:center}
 .tk-dur{font-size:11px;color:var(--muted);font-weight:700}
 .tk-line .ln{position:relative;border-top:1.5px dashed #CBD5E3;margin:10px 4px}
-.tk-line .ln::before,.tk-line .ln::after{content:"";position:absolute;top:-4.5px;width:7px;height:7px;border-radius:50%;border:1.5px solid #CBD5E3;background:#fff}
+.tk-line .ln::before,.tk-line .ln::after{content:"";position:absolute;top:-4.5px;width:7px;height:7px;border-radius:50%;border:1.5px solid #CBD5E3;background:var(--card)}
 .tk-line .ln::before{left:-4px} .tk-line .ln::after{right:-4px}
-.tk-line .ln i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:#fff;padding:0 5px;color:var(--blue);font-size:17px}
+.tk-line .ln i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:var(--card);padding:0 5px;color:var(--blue);font-size:17px}
 .tk-sep{position:relative;border-top:2px dashed var(--line);margin:0 22px}
 .tk-sep::before,.tk-sep::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
 .tk-sep::before{left:-33px} .tk-sep::after{right:-33px}
 .tk-bot{padding:14px 20px 18px;display:flex;gap:20px;align-items:center}
 .tk-bot small{display:block;font-size:11px;color:var(--muted);font-weight:600}
 .tk-bot b{font-size:13.5px}
-.mini{margin-left:auto;height:38px;padding:0 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.mini{margin-left:auto;height:38px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--on-ink);font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
 .mini.blue{background:var(--blue)} .mini i{font-size:17px}
 
 .list{padding:6px 18px}
@@ -167,7 +167,7 @@ b{font-weight:700}
 .seg-d button.on.sun{background:var(--sun);color:var(--ink);box-shadow:0 6px 16px rgba(255,200,61,.4)}
 .form-card{margin:-72px 20px 0;padding:16px;position:relative;z-index:2;border-radius:28px}
 .ft-wrap{position:relative;display:flex;flex-direction:column;gap:10px}
-.fbox{position:relative;border:1.5px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;transition:border-color .2s;background:#fff}
+.fbox{position:relative;border:1.5px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;transition:border-color .2s;background:var(--card)}
 .fbox:hover{border-color:#C8D6F2}
 .fbox small{display:block;font-size:11px;color:var(--muted);font-weight:700}
 .fbox .v{font-size:17px;font-weight:800;letter-spacing:-.2px;margin-top:1px}
@@ -176,7 +176,7 @@ b{font-weight:700}
 .fbox .code{color:var(--muted);font-weight:700;margin-left:6px;font-size:14px}
 .fbox .sub{font-size:11.5px;color:var(--muted);font-weight:500}
 .fbox select,.fbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.swap{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;border:1.5px solid var(--line);
+.swap{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);
   color:var(--blue);font-size:19px;display:grid;place-items:center;z-index:2;box-shadow:var(--sh);transition:transform .35s}
 .swap:hover{transform:translateY(-50%) rotate(180deg)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -195,10 +195,10 @@ b{font-weight:700}
   background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 
 .dates{gap:10px;margin-top:16px}
-.dchip{flex:0 0 58px;height:70px;border-radius:20px;background:#fff;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.dchip{flex:0 0 58px;height:70px;border-radius:20px;background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .dchip small{font-size:11px;color:var(--muted);font-weight:700}
 .dchip b{font-size:18px;font-weight:800}
-.dchip.on{background:var(--ink);color:#fff} .dchip.on small{color:rgba(255,255,255,.6)}
+.dchip.on{background:var(--ink);color:var(--on-ink)} .dchip.on small{color:rgba(255,255,255,.6)}
 .fares{display:flex;gap:10px;padding:14px 16px 16px}
 .fare{flex:1;text-align:left;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;transition:.2s}
 .fare:hover:not(:disabled){border-color:var(--blue);background:var(--blue-50)}
@@ -213,14 +213,14 @@ b{font-weight:700}
 .pm{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .pm:last-child{border-bottom:none}
 .pm input{display:none}
-.radio{width:22px;height:22px;border-radius:50%;border:2px solid #D3DAE5;position:relative;transition:.2s}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);position:relative;transition:.2s}
 .pm input:checked + .radio{border-color:var(--blue)}
 .pm input:checked + .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
 .pax{display:flex;align-items:center;gap:13px}
 
 .success{width:96px;height:96px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:64px;color:var(--green);background:var(--green-50);box-shadow:0 0 0 12px rgba(22,163,74,.06);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
-.pnr{display:inline-flex;gap:8px;align-items:center;margin-top:16px;padding:9px 16px;border-radius:999px;background:#fff;box-shadow:var(--sh);font-size:13px;color:var(--muted);font-weight:700}
+.pnr{display:inline-flex;gap:8px;align-items:center;margin-top:16px;padding:9px 16px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-size:13px;color:var(--muted);font-weight:700}
 .pnr b{color:var(--ink);font-size:17px;letter-spacing:3px}
 .earn-note{display:flex;gap:12px;align-items:center;margin:14px 0 22px;text-align:left}
 
@@ -254,10 +254,10 @@ b{font-weight:700}
 @keyframes nudge{50%{transform:translateX(5px);opacity:.8}}
 
 /* ---------- Rewards ---------- */
-.bal{display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;background:#fff;box-shadow:var(--sh);font-weight:800;font-size:15px}
+.bal{display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-weight:800;font-size:15px}
 .bal i{color:var(--sun-d);font-size:19px}
 .chips{display:flex;gap:8px;margin-top:20px}
-.chip-b{display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:#fff;box-shadow:var(--sh);font-size:13px;font-weight:700;color:var(--ink2);transition:.25s}
+.chip-b{display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-size:13px;font-weight:700;color:var(--ink2);transition:.25s}
 .chip-b i{font-size:17px}
 .chip-b.on{background:var(--sun);color:var(--ink);box-shadow:0 6px 16px rgba(255,200,61,.35)}
 .award-hero{margin-top:18px;height:176px;border-radius:30px;position:relative;overflow:hidden;color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
@@ -270,7 +270,7 @@ b{font-weight:700}
 .ah-t{font-size:21px;font-weight:800;letter-spacing:-.4px}
 .ah-s{font-size:12.5px;font-weight:600;opacity:.85;margin-top:2px}
 .rw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rw{background:#fff;border-radius:24px;box-shadow:var(--sh);padding:15px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .2s}
+.rw{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:15px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .2s}
 .rw:hover{transform:translateY(-3px)}
 .rw .tile{margin-bottom:10px}
 .rw b{font-size:13.5px;line-height:1.3}
@@ -278,7 +278,7 @@ b{font-weight:700}
 .rw-f{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px}
 .rw-f span:first-child{display:flex;align-items:center;gap:4px;font-weight:800;font-size:13.5px}
 .rw-f span:first-child i{color:var(--sun-d)}
-.rw-f .plus{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+.rw-f .plus{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;font-size:14px}
 .rw.dis{opacity:.5}
 
 /* ---------- Profile ---------- */
@@ -289,13 +289,13 @@ b{font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;padding:16px 8px}
 .stats div{text-align:center} .stats div + div{border-left:1px solid var(--line)}
 .stats b{display:block;font-size:20px;font-weight:800} .stats small{font-size:12px;color:var(--muted);font-weight:600}
-.ben-c{flex:0 0 128px;background:#fff;border-radius:22px;box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;font-weight:700}
+.ben-c{flex:0 0 128px;background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;font-weight:700}
 .mrow{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:700;font-size:14px}
 .mrow:last-child{border-bottom:none}
 .mrow span{flex:1} .mrow small{color:var(--muted);font-weight:600;font-size:12.5px}
 .mrow .car{color:#B5BECC;font-size:17px}
 
-.inp{width:100%;height:52px;border:1.5px solid var(--line);border-radius:16px;padding:0 16px;font-size:15px;font-weight:600;outline:none;background:#fff}
+.inp{width:100%;height:52px;border:1.5px solid var(--line);border-radius:16px;padding:0 16px;font-size:15px;font-weight:600;outline:none;background:var(--card)}
 .inp:focus{border-color:var(--blue)}
 .lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 6px 4px}
 
@@ -307,17 +307,17 @@ b{font-weight:700}
   transition:background .35s,color .35s,padding .35s}
 .nav button span{max-width:0;overflow:hidden;white-space:nowrap;font-size:13.5px;font-weight:800;transition:max-width .4s cubic-bezier(.3,.9,.3,1),margin .4s}
 .nav button:hover:not(.on){color:var(--ink)}
-.nav button.on{background:var(--ink);color:#fff;padding:0 18px 0 15px}
+.nav button.on{background:var(--ink);color:var(--on-ink);padding:0 18px 0 15px}
 .nav button.on span{max-width:90px;margin-left:8px}
 .nav .i-f{display:none} .nav .on .i-r{display:none} .nav .on .i-f{display:inline-block}
 
 /* ---------- Sheet, toast ---------- */
-.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,10px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:13px;font-weight:700;
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,10px);background:var(--ink);color:var(--on-ink);padding:12px 18px;border-radius:999px;font-size:13px;font-weight:700;
   opacity:0;transition:.3s;pointer-events:none;z-index:50;white-space:nowrap;display:flex;gap:8px;align-items:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .modal-bg{position:absolute;inset:0;background:rgba(13,27,42,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;z-index:40;animation:fade .2s}
-.modal{background:#fff;width:100%;border-radius:34px 34px 0 0;padding:12px 20px 34px;max-height:88%;overflow-y:auto;animation:up .35s cubic-bezier(.2,.9,.3,1)}
-.modal::before{content:"";display:block;width:42px;height:5px;border-radius:5px;background:#DCE2EA;margin:0 auto 18px}
+.modal{background:var(--card);width:100%;border-radius:34px 34px 0 0;padding:12px 20px 34px;max-height:88%;overflow-y:auto;animation:up .35s cubic-bezier(.2,.9,.3,1)}
+.modal::before{content:"";display:block;width:42px;height:5px;border-radius:5px;background:var(--line2);margin:0 auto 18px}
 .modal h3{font-size:19px;font-weight:800;letter-spacing:-.3px}
 @keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(100%)}}
 .qr{width:150px;height:150px;margin:0 auto;display:grid;grid-template-columns:repeat(21,1fr)}
@@ -326,6 +326,8 @@ b{font-weight:700}
 .bp-top{background:linear-gradient(160deg,#0D1B2A,#0A2463);color:#fff;padding:18px 20px}
 .bp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px 20px}
 .bp-grid small{display:block;font-size:11px;color:var(--muted);font-weight:700} .bp-grid b{font-size:15px}
+
+/*__FEATURES_JS__*/
 
 /* ---------- Dev panel ---------- */
 .dev{width:400px;background:#0F172A;color:#CBD5E1;border-radius:24px;padding:20px;font-size:12.5px;height:820px;display:flex;flex-direction:column;flex-shrink:0;box-shadow:0 20px 50px rgba(13,27,42,.25)}
@@ -342,6 +344,7 @@ b{font-weight:700}
 .log .GET{color:#4ADE80} .log .POST{color:#FACC15} .log .PUT{color:#60A5FA}
 .log .p{color:#E2E8F0} .log .s2{color:#64748B;font-size:10.5px;margin-top:3px;white-space:pre-wrap;word-break:break-all}
 
+/*__FEATURES_CSS__*/
 /* ---------- Motion system ---------- */
 .in{animation:rise .7s cubic-bezier(.16,1,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
@@ -468,7 +471,7 @@ function renderTabs(){
 }
 function moveInd(){ const bar=$('#nav'), ind=bar.querySelector('.nav-ind'), on=bar.querySelector('button.on'); if(!on||!ind) return;
   ind.style.width=on.offsetWidth+'px'; ind.style.transform=`translateX(${on.offsetLeft}px)`; }
-function go(tab, view=null){ state.tab=tab; state.view=view; renderTabs(); $('#nav').classList.remove('hide'); render(); $('#screen').scrollTop=0; }
+function go(tab, view=null){ if(typeof haptic==='function') haptic(6); state.tab=tab; state.view=view; renderTabs(); $('#nav').classList.remove('hide'); render(); $('#screen').scrollTop=0; }
 const S = html => { $('#screen').innerHTML = html; animateIn(); initCarousels(); countUps(); };
 function animateIn(){
   document.querySelectorAll('#screen > :not(.wrap), #screen > .wrap > *').forEach((el,i)=>{ el.style.animationDelay=Math.min(i,9)*60+'ms'; el.classList.add('in'); });
@@ -504,7 +507,7 @@ function toast(msg, icon='ph-check-circle'){ const t=$('#toast'); t.innerHTML=`<
 function modal(html){
   $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
   const m=$('#modalRoot .modal'), bg=m.parentElement; let y0=null, dy=0;
-  m.addEventListener('pointerdown',e=>{ if(m.scrollTop>0) return; y0=e.clientY; dy=0; });
+  m.addEventListener('pointerdown',e=>{ if(m.scrollTop>0 || e.target.closest('input,select,.rcp,.cal-g')) return; y0=e.clientY; dy=0; });
   const move=e=>{ if(y0==null) return; dy=Math.max(0,e.clientY-y0); if(dy<6) return; m.style.transition='none'; m.style.transform=`translateY(${dy}px)`; bg.style.background=`rgba(13,27,42,${(.35*(1-Math.min(dy/320,1))).toFixed(3)})`; };
   const up=()=>{ if(y0==null) return; y0=null; m.style.transition=''; if(dy>110) closeModal(); else { m.style.transform=''; bg.style.background=''; } };
   window.addEventListener('pointermove',move); window.addEventListener('pointerup',up,{once:false});
@@ -565,6 +568,7 @@ function destCard(c){
 }
 
 function promos(m,ti){ return [
+  { t:'2026 Wrapped', s:'Таны жилийн дүн бэлэн боллоо', tag:'✨ Шинэ', g:'linear-gradient(135deg,#5B3FD1 0%,#C04BD8 100%)', ic:'ph-sparkle', act:"openWrapped()" },
   { t:'Токио чиглэлд 2x миль', s:'12-р сарын 31 хүртэл захиалбал', tag:'🔥 Хязгаартай', g:'linear-gradient(135deg,#FF8FA3 0%,#7C6CF2 100%)', ic:'ph-mountains', act:"state.search.from='ULN';state.search.to='NRT';state.payPref='money';go('book')" },
   { t:'Шагналын тийз −30%', s:'Ази чиглэлүүдэд милээр', tag:'✦ Миль', g:'linear-gradient(135deg,#FFB547 0%,#F2711C 100%)', ic:'ph-ticket', act:"state.payPref='miles';go('book')" },
   { t:'Түнш буудалд 3x миль', s:'Улаанбаатар · Сөүл · Токио', tag:'🏨 Түнш', g:'linear-gradient(135deg,#4FD1C5 0%,#2563D9 100%)', ic:'ph-bed', act:"state.rwCat='partner';go('rewards')" },
@@ -619,6 +623,12 @@ const VIEWS = {
         <button onclick="go('home','history')"><span class="tile violet"><i class="ph-duotone ph-chart-line-up"></i></span>Түүх</button>
         <button onclick="go('home','claim')"><span class="tile green"><i class="ph-duotone ph-file-plus"></i></span>Миль нэхэх</button>
       </div>
+      <div class="qa">
+        <button onclick="go('home','reach')"><span class="tile teal"><i class="ph-duotone ph-globe-hemisphere-east"></i></span>Газрын зураг</button>
+        <button onclick="openWrapped()"><span class="tile red"><i class="ph-duotone ph-sparkle"></i></span>Wrapped</button>
+        <button onclick="go('profile','family')"><span class="tile orange"><i class="ph-duotone ph-users-three"></i></span>Гэр бүл</button>
+        <button onclick="trackFlight()"><span class="tile blue"><i class="ph-duotone ph-broadcast"></i></span>Нислэг хянах</button>
+      </div>
       <div class="section"><div class="sh"><h3>Онцлох санал</h3><a onclick="go('rewards')">Бүгд</a></div>
         <div class="carousel" data-auto="4500">${promos(m,ti).map(promoHTML).join('')}</div><div class="dots">${promos(m,ti).map(()=>'<i></i>').join('')}</div></div>
       ${up ? `<div class="section"><div class="sh"><h3>Идэвхтэй тийз</h3><a onclick="go('trips')">Бүгд</a></div><div onclick="go('trips')" style="cursor:pointer">${ticketHTML(up)}</div></div>` : ''}
@@ -647,7 +657,7 @@ const VIEWS = {
     S(topbar('Алдагдсан миль',"go('home')") + `
     <div class="wrap" style="margin-top:22px">
       <div class="card" style="display:flex;gap:14px;align-items:center;background:var(--blue-50);box-shadow:none">
-        <div class="tile" style="background:#fff;color:var(--blue)"><i class="ph-duotone ph-info"></i></div>
+        <div class="tile" style="background:var(--card);color:var(--blue)"><i class="ph-duotone ph-info"></i></div>
         <div class="s" style="color:var(--ink2)">Нислэгийн миль орж ирээгүй бол тийзний мэдээллээ оруулж нэхэмжлэнэ үү. (6 сарын дотор — mock дүрэм)</div>
       </div>
       <div class="section">
@@ -684,8 +694,7 @@ const VIEWS = {
           <select onchange="state.search.to=this.value;render()">${opts(s.to)}</select></div>
       </div>
       <div class="grid2">
-        <div class="fbox"><div><small>Явах өдөр</small><div class="v sm"><i class="ph-duotone ph-calendar-dots"></i>${mnShort(s.date)}</div></div>
-          <input type="date" value="${s.date}" min="${today()}" onclick="try{this.showPicker()}catch(e){}" onchange="if(this.value){state.search.date=this.value;render()}"></div>
+        <div class="fbox" style="cursor:pointer" onclick="openCalendar()"><div><small>Явах өдөр</small><div class="v sm"><i class="ph-duotone ph-calendar-dots"></i>${mnShort(s.date)}</div></div></div>
         <div class="fbox"><div><small>Зорчигч</small><div class="v sm"><i class="ph-duotone ph-users-three"></i>${s.pax} хүн</div></div>
           <select onchange="state.search.pax=+this.value;render()">${[1,2,3,4].map(n=>`<option ${n==s.pax?'selected':''}>${n}</option>`).join('')}</select></div>
       </div>
@@ -732,13 +741,14 @@ const VIEWS = {
       <div class="section"><div class="sh"><h3>Зорчигч</h3></div>
         <div class="card pax"><div class="avatar">${m.name[0]}</div><div style="flex:1;min-width:0"><b>${m.nameEn}</b><div class="s">Blue Sky · ${m.id}</div></div><span class="chip info"><i class="ph-fill ph-medal"></i>${m.tier}</span></div>
         ${s.pax>1?`<p class="s" style="margin:10px 4px 0">+ ${s.pax-1} зорчигчийн паспортын мэдээллийг дараагийн алхамд оруулна</p>`:''}</div>
+      ${seatRowHTML()}
       <div class="section"><div class="sh"><h3>Төлбөрийн задаргаа</h3></div>
         <div class="card sum">
           ${miles?`<div class="row"><span>Тийз</span><b>${fmt(fr.award)} миль</b></div><div class="row"><span>Татвар, хураамж</span><b>${mnt(tax)}</b></div>
             <div class="row total"><span>Үлдэх миль</span><b>${fmt(m.miles-fr.award)}</b></div>`
           :`<div class="row"><span>Тийзний үнэ</span><b>${mnt(fr.price)}</b></div><div class="row"><span>Татвар, хураамж</span><b>${mnt(tax)}</b></div>
             <div class="row total"><b>Нийт</b><b style="font-size:19px">${mnt(fr.price+tax)}</b></div>
-            <div class="row" style="padding-bottom:0"><span style="color:var(--green);display:flex;gap:6px;align-items:center"><i class="ph-fill ph-coins"></i>Цуглуулах миль</span><b style="color:var(--green)">+${fmt(earnMiles(f.miles,c,m.tier)*s.pax)}</b></div>`}
+            <div class="row" style="padding-bottom:0"><span style="color:var(--green);display:flex;gap:6px;align-items:center"><i class="ph-fill ph-coins"></i>Цуглуулах миль</span><b style="color:var(--green)">+${fmt(earnMiles(f.miles,c,m.tier)*s.pax)}</b></div>`}${seatFeeRow()}
         </div></div>
       <div class="section"><div class="sh"><h3>Төлбөрийн хэрэгсэл</h3></div>
         <div class="card list">${PM.map((p,i)=>`<label class="pm"><div class="tile sm ${p.c}"><i class="ph-duotone ${p.i}"></i></div><div style="flex:1"><b style="font-size:14px">${p.n}</b><div class="s">${p.d}</div></div><input type="radio" name="pm" value="${p.n}" ${i?'':'checked'}><span class="radio"></span></label>`).join('')}</div></div>
@@ -775,7 +785,7 @@ const VIEWS = {
         [h.arr, 'Газардах', AIRPORTS[h.to].en, 'ph-airplane-landing'],
       ];
       html += `<div class="trip-hero">
-        <div class="th-top"><span>Дараагийн аялал</span><span>PNR ${h.pnr}</span></div>
+        <div class="th-top" style="align-items:center"><span>Дараагийн аялал · ${h.pnr}</span><span class="th-track" style="opacity:1" onclick="trackFlight('${h.pnr}')"><i class="ph-bold ph-broadcast"></i>Нислэг хянах</span></div>
         <div class="th-city">${AIRPORTS[h.to].city}</div>
         <div class="th-route"><span>${h.from}</span><div class="th-path"><i class="ph-fill ph-airplane"></i></div><span>${h.to}</span></div>
         <div class="th-date"><b>${x.getDate()}</b> &nbsp;${x.getMonth()+1}-р сар, ${WDF[x.getDay()]}</div>
@@ -821,7 +831,7 @@ const VIEWS = {
       Silver:[['ph-coins','+25% бонус миль'],['ph-lightning','Тэргүүн check-in'],['ph-suitcase','+10кг ачаа'],['ph-armchair','Танхим −50%']],
       Gold:[['ph-coins','+50% бонус миль'],['ph-armchair','Бизнес танхим'],['ph-crown-simple','Тэргүүн суулт'],['ph-suitcase','+20кг ачаа']],
     };
-    const MENU=[ ['ph-identification-card','Хувийн мэдээлэл','blue',''], ['ph-identification-badge','Паспорт','teal','•••• 4821'], ['ph-bell-ringing','Мэдэгдэл','orange',''],
+    const MENU=[ ['ph-users-three','Гэр бүлийн миль','orange',`${FAMILY.length+1} гишүүн`,"go('profile','family')"], ['ph-sparkle','2026 Wrapped','red','Шинэ',"openWrapped()"], ['ph-identification-card','Хувийн мэдээлэл','blue',''], ['ph-identification-badge','Паспорт','teal','•••• 4821'], ['ph-bell-ringing','Мэдэгдэл','orange',''],
       ['ph-globe-hemisphere-east','Хэл','violet','Монгол'], ['ph-shield-check','Нууцлал, аюулгүй байдал','green',''], ['ph-headset','Тусламж','ink',''], ['ph-sign-out','Гарах','red',''] ];
     S(`<div class="prof-head"><div class="avatar xl">${m.name[0]}</div><h2>${m.name}</h2><p class="s">${m.id} · ${m.since} оноос гишүүн</p>
       <span class="tier-badge ${m.tier}"><i class="ph-fill ph-medal"></i>${m.tier.toUpperCase()}</span></div>
@@ -829,7 +839,8 @@ const VIEWS = {
       <div class="card stats"><div><b>14</b><small>Нислэг</small></div><div><b>${(m.miles/1000).toFixed(1)}K</b><small>Миль</small></div><div><b>6</b><small>Улс</small></div></div>
       <div class="section"><div class="sh"><h3>${m.tier} давуу тал</h3></div>
         <div class="carousel">${BEN[m.tier].map(([i,t])=>`<div class="ben-c c-slide"><div class="tile sm blue"><i class="ph-duotone ${i}"></i></div>${t}</div>`).join('')}</div></div>
-      <div class="section"><div class="card list">${MENU.map(([i,t,c,sub])=>`<div class="mrow" onclick="toast('${t}','ph-info')"><div class="tile sm ${c}"><i class="ph-duotone ${i}"></i></div><span>${t}</span>${sub?`<small>${sub}</small>`:''}<i class="ph-bold ph-caret-right car"></i></div>`).join('')}</div></div>
+      ${profileExtras()}
+      <div class="section"><div class="card list">${MENU.map(([i,t,c,sub,act])=>`<div class="mrow" onclick="${act||`toast('${t}','ph-info')`}"><div class="tile sm ${c}"><i class="ph-duotone ${i}"></i></div><span>${t}</span>${sub?`<small>${sub}</small>`:''}<i class="ph-bold ph-caret-right car"></i></div>`).join('')}</div></div>
     </div>`);
   },
 };
@@ -843,7 +854,7 @@ function doSearch(){
   if(s.from!=='ULN' && s.to!=='ULN') return toast('Mock: зөвхөн УБ-аас/руу','ph-warning-circle');
   state.view='results'; render(); $('#screen').scrollTop=0;
 }
-function selectFare(i,cabin){ state.selected=state.results[i]; state.cabin=cabin; state.view='checkout'; render(); $('#screen').scrollTop=0; }
+function selectFare(i,cabin){ haptic(10); state.seat=null; state.seatFilter=null; state.selected=state.results[i]; state.cabin=cabin; state.view='checkout'; render(); $('#screen').scrollTop=0; }
 async function confirmBooking(){
   const btn=$('#payBtn'); btn.disabled=true; btn.innerHTML='<i class="ph-bold ph-spinner-gap"></i>Боловсруулж байна...';
   try{
@@ -851,10 +862,10 @@ async function confirmBooking(){
     const method=document.querySelector('input[name=pm]:checked').value;
     const b=await API.createBooking({ flight:state.selected, cabin:state.cabin, pax:s.pax, payWith:miles?'miles':'money', memberId:DB.member.id });
     await API.createPayment(b.pnr, method, (miles?0:fr.price)+85000*s.pax);
-    state.lastBooking=b; state.view='confirmed'; render(); $('#screen').scrollTop=0;
+    state.lastBooking=b; state.view='confirmed'; await render(); $('#screen').scrollTop=0; setTimeout(()=>confetti(),380);
   }catch(e){ toast(e.message,'ph-warning-circle'); btn.disabled=false; btn.textContent='Дахин оролдох'; }
 }
-async function doCheckin(pnr){ await API.checkIn(pnr); toast('Check-in амжилттай'); render(); }
+async function doCheckin(pnr){ haptic(12); await API.checkIn(pnr); confetti({n:110,y:.7}); toast('Check-in амжилттай'); render(); }
 async function submitClaim(){
   const d={ ticket:$('#cTkt').value, flight:$('#cFlt').value, date:$('#cDate').value };
   if(!d.ticket||!d.flight||!d.date) return toast('Бүх талбарыг бөглөнө үү','ph-warning-circle');
@@ -868,7 +879,7 @@ function askRedeem(id){
     <button class="btn" style="margin-top:20px" onclick="doRedeem('${id}')">Баталгаажуулах</button><button class="btn ghost" onclick="closeModal()">Болих</button>`);
 }
 async function doRedeem(id){
-  try{ const r=await API.redeemReward(id); closeModal(); toast(`Ваучер: ${r.voucher}`,'ph-gift'); render(); }
+  try{ const r=await API.redeemReward(id); closeModal(); setTimeout(()=>confetti({n:100}),200); toast(`Ваучер: ${r.voucher}`,'ph-gift'); render(); }
   catch(e){ closeModal(); toast(e.message,'ph-warning-circle'); }
 }
 function qrGrid(seed){
@@ -904,6 +915,8 @@ function showBP(pnr){
     <div class="tk-sep" style="margin:0 20px"></div><div style="padding:20px">${qrGrid(b.pnr+m.id)}</div></div>
     <button class="btn ghost" style="margin-top:16px" onclick="closeModal()">Хаах</button>`);
 }
+
+/*__FEATURES_JS__*/
 
 /* ---------- Dev panel ---------- */
 function logApi(method, path, body){
