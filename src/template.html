@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blue Sky Loyalty App — Туршилтын загвар</title>
+<meta name="theme-color" content="#F2F5F9">
+<meta name="description" content="MIAT Blue Sky loyalty app — туршилтын загвар">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Blue Sky">
+<style>
+/*__FONT_CSS__*/
+/*__ICON_CSS__*/
+:root{
+  --bg:#F2F5F9; --card:#fff; --ink:#0D1B2A; --ink2:#3A4659; --muted:#8C96A8; --line:#ECF0F5;
+  --navy:#0A2463; --blue:#1F5EDB; --blue-50:#EAF1FE;
+  --sun:#FFC83D; --sun-d:#C98F00; --sun-50:#FFF6DC;
+  --green:#16A34A; --green-50:#E7F7EE; --red:#E5484D; --red-50:#FDECEC;
+  --violet:#7457F5; --violet-50:#F0ECFF; --orange:#F2711C; --orange-50:#FFF0E5; --teal:#0EA5A4; --teal-50:#E3F7F6;
+  --sh:0 1px 2px rgba(13,27,42,.04),0 10px 30px rgba(13,27,42,.06);
+  --r:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Manrope Variable",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#E4E9F0;color:var(--ink);
+  min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:28px;padding:28px 16px;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font:inherit;color:inherit}
+b{font-weight:700}
+
+/* ---------- Phone ---------- */
+.phone{width:390px;height:820px;background:var(--bg);border-radius:52px;position:relative;overflow:hidden;flex-shrink:0;display:flex;flex-direction:column;
+  box-shadow:0 0 0 9px #0E1117,0 0 0 11px #3B4252,0 40px 80px rgba(13,27,42,.35)}
+.statusbar{position:absolute;top:0;left:0;right:0;height:48px;padding:0 30px 0 34px;display:flex;justify-content:space-between;align-items:center;
+  font-size:14px;font-weight:700;z-index:30;color:var(--ink);pointer-events:none;transition:color .3s;background:linear-gradient(var(--bg) 55%,rgba(242,245,249,0))}
+.statusbar .sb-ic{display:flex;gap:5px;font-size:15px}
+.statusbar .proto{font-size:9px;font-weight:800;letter-spacing:1px;background:var(--orange);color:#fff;padding:3px 8px;border-radius:20px}
+.phone.dark .statusbar{color:#fff;background:none}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:120px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen > *{animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- Layout ---------- */
+.wrap{padding:0 20px}
+.section{margin-top:30px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.sh h3{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.sh a{font-size:13px;font-weight:700;color:var(--blue);cursor:pointer}
+.s{font-size:12.5px;color:var(--muted);font-weight:500}
+.ttl{font-size:26px;font-weight:800;letter-spacing:-.6px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:60px 20px 0}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:58px 20px 0;gap:12px}
+.topbar h2{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.icon-btn{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:var(--sh);display:grid;place-items:center;font-size:21px;position:relative;flex-shrink:0;transition:transform .2s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn .dot{position:absolute;top:11px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.icon-btn.dark{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.14)}
+.hello{display:flex;gap:12px;align-items:center}
+.hello small{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.hello b{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#FFD66B,#FF8A3D);display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px;flex-shrink:0;box-shadow:0 4px 12px rgba(255,138,61,.3)}
+.avatar.xl{width:88px;height:88px;font-size:34px;margin:0 auto;border:4px solid #fff}
+
+.tile{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:25px;flex-shrink:0}
+.tile.sm{width:42px;height:42px;border-radius:14px;font-size:21px}
+.blue{background:var(--blue-50);color:var(--blue)} .sun{background:var(--sun-50);color:var(--sun-d)} .green{background:var(--green-50);color:var(--green)}
+.red{background:var(--red-50);color:var(--red)} .violet{background:var(--violet-50);color:var(--violet)} .orange{background:var(--orange-50);color:var(--orange)}
+.teal{background:var(--teal-50);color:var(--teal)} .ink{background:#EEF1F5;color:var(--ink2)}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.chip.ok{background:var(--green-50);color:var(--green)} .chip.info{background:var(--blue-50);color:var(--blue)} .chip.ink{background:#EEF1F5;color:var(--ink2)}
+
+.btn{width:100%;height:56px;border-radius:999px;background:linear-gradient(180deg,#2D6BEA,#1A53CC);color:#fff;font-weight:800;font-size:15.5px;
+  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 24px rgba(31,94,219,.32);transition:transform .15s}
+.btn:active{transform:scale(.98)} .btn:disabled{opacity:.55}
+.btn.sun{background:linear-gradient(180deg,#FFD25C,#FFBE1F);color:var(--ink);box-shadow:0 10px 24px rgba(255,190,31,.38)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:var(--sh);margin-top:10px}
+.spinner{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:70px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hscroll{display:flex;gap:14px;overflow-x:auto;padding:4px 20px 10px;margin:0 -20px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:20px}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll > *{scroll-snap-align:start}
+
+/* ---------- Wallet (member card in pocket) ---------- */
+.wallet{position:relative;margin:26px 20px 0;padding-top:84px}
+.w-back{position:absolute;top:0;left:34px;right:34px;height:120px;border-radius:22px;background:linear-gradient(135deg,#C9D6F7,#A9BCEE);opacity:.75}
+.w-card{position:absolute;top:12px;left:16px;right:16px;height:150px;border-radius:22px;padding:18px 20px;color:#fff;overflow:hidden;cursor:pointer;
+  background:linear-gradient(135deg,#A7BFF7 0%,#6E93EC 100%);box-shadow:0 10px 26px rgba(31,94,219,.22);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.w-card:hover{transform:translateY(-8px)}
+.w-card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% -10%,rgba(255,255,255,.65),transparent 45%),linear-gradient(115deg,transparent 55%,rgba(255,255,255,.18) 70%,transparent 85%)}
+.w-card.t-Silver{background:linear-gradient(135deg,#BAC5D4 0%,#6E7E96 100%)}
+.w-card.t-Gold{background:linear-gradient(135deg,#F6DB8C 0%,#C9982B 100%)}
+.w-brand{font-weight:800;font-size:15px;letter-spacing:2px}
+.w-sub{font-size:10.5px;opacity:.85;font-weight:600;margin-top:2px}
+.w-tier{font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.45);position:relative;z-index:1}
+.w-name{font-size:12.5px;font-weight:700;letter-spacing:.6px}
+.w-num{font-size:12.5px;font-weight:700;letter-spacing:2px;opacity:.9}
+.w-pocket{position:relative;border-radius:30px;padding:26px 22px 22px;color:#fff;overflow:hidden;
+  background:linear-gradient(165deg,#3270F0 0%,#1A4FC4 50%,#0E2F86 100%);box-shadow:0 20px 40px rgba(14,47,134,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.w-pocket::before{content:"";position:absolute;inset:9px;border:1.5px dashed rgba(255,255,255,.28);border-radius:23px;pointer-events:none}
+.w-pocket::after{content:"";position:absolute;right:-50px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
+.w-lbl{font-size:13px;font-weight:600;opacity:.75}
+.w-amt{font-size:38px;font-weight:800;letter-spacing:-1px;margin-top:2px}
+.w-amt span{font-size:15px;font-weight:600;opacity:.7;margin-left:6px;letter-spacing:0}
+.pill-glass{display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border-radius:999px;font-size:13.5px;font-weight:700;color:#fff;position:relative;z-index:1;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.round-glass{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#fff;position:relative;z-index:1;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+.tier-card{display:flex;gap:14px;align-items:center;margin-top:18px}
+.progress{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:9px 0 7px}
+.progress div{height:100%;border-radius:8px;background:linear-gradient(90deg,#FFD25C,#FF9F1C)}
+
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:12px;font-weight:700;color:var(--ink2)}
+.qa .tile{width:62px;height:62px;border-radius:21px;font-size:28px;box-shadow:var(--sh);transition:transform .2s}
+.qa button:active .tile{transform:scale(.92)}
+
+/* ---------- Ticket ---------- */
+.ticket{background:#fff;border-radius:26px;box-shadow:var(--sh);position:relative}
+.tk-top{padding:18px 20px 16px}
+.tk-air{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.tk-logo{width:28px;height:28px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px}
+.tk-route{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.tk-code{font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1}
+.tk-time{font-size:13px;font-weight:700;margin-top:6px}
+.tk-city{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.tk-line{flex:1;margin:0 14px;text-align:center}
+.tk-dur{font-size:11px;color:var(--muted);font-weight:700}
+.tk-line .ln{position:relative;border-top:1.5px dashed #CBD5E3;margin:10px 4px}
+.tk-line .ln::before,.tk-line .ln::after{content:"";position:absolute;top:-4.5px;width:7px;height:7px;border-radius:50%;border:1.5px solid #CBD5E3;background:#fff}
+.tk-line .ln::before{left:-4px} .tk-line .ln::after{right:-4px}
+.tk-line .ln i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:#fff;padding:0 5px;color:var(--blue);font-size:17px}
+.tk-sep{position:relative;border-top:2px dashed var(--line);margin:0 22px}
+.tk-sep::before,.tk-sep::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.tk-sep::before{left:-33px} .tk-sep::after{right:-33px}
+.tk-bot{padding:14px 20px 18px;display:flex;gap:20px;align-items:center}
+.tk-bot small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.tk-bot b{font-size:13.5px}
+.mini{margin-left:auto;height:38px;padding:0 14px;border-radius:999px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.mini.blue{background:var(--blue)} .mini i{font-size:17px}
+
+.list{padding:6px 18px}
+.tx{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:none}
+.tx .main{flex:1;min-width:0}
+.tx .t{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .amt{font-weight:800;font-size:14px}
+.amt.earn{color:var(--green)} .amt.burn{color:var(--red)}
+
+/* ---------- Booking ---------- */
+.hero-dark{color:#fff;padding:62px 20px 96px;border-radius:0 0 38px 38px;position:relative;overflow:hidden;
+  background:radial-gradient(500px 260px at 100% 0%,rgba(50,112,240,.55),transparent 60%),linear-gradient(165deg,#0D1B2A 0%,#0A2463 100%)}
+.hero-dark::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:16px 16px;pointer-events:none}
+.hero-dark > *{position:relative;z-index:1}
+.hero-dark h1{font-size:28px;font-weight:800;letter-spacing:-.7px;margin-top:4px}
+.hd-s{font-size:13px;font-weight:600;opacity:.7}
+.seg-d{display:flex;gap:4px;margin-top:22px;padding:5px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+.seg-d button{flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:700;color:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:7px;transition:.3s}
+.seg-d button.on{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(31,94,219,.45)}
+.seg-d button.on.sun{background:var(--sun);color:var(--ink);box-shadow:0 6px 16px rgba(255,200,61,.4)}
+.form-card{margin:-72px 20px 0;padding:16px;position:relative;z-index:2;border-radius:28px}
+.ft-wrap{position:relative;display:flex;flex-direction:column;gap:10px}
+.fbox{position:relative;border:1.5px solid var(--line);border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;transition:border-color .2s;background:#fff}
+.fbox:hover{border-color:#C8D6F2}
+.fbox small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.fbox .v{font-size:17px;font-weight:800;letter-spacing:-.2px;margin-top:1px}
+.fbox .v.sm{font-size:14px;display:flex;align-items:center;gap:6px}
+.fbox .v.sm i{color:var(--blue);font-size:17px}
+.fbox .code{color:var(--muted);font-weight:700;margin-left:6px;font-size:14px}
+.fbox .sub{font-size:11.5px;color:var(--muted);font-weight:500}
+.fbox select,.fbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.swap{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;border:1.5px solid var(--line);
+  color:var(--blue);font-size:19px;display:grid;place-items:center;z-index:2;box-shadow:var(--sh);transition:transform .35s}
+.swap:hover{transform:translateY(-50%) rotate(180deg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+.dest{flex:0 0 158px;height:214px;border-radius:28px;position:relative;overflow:hidden;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;box-shadow:var(--sh)}
+.dest::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,20,40,.45))}
+.dest .art{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:92px;color:rgba(255,255,255,.92);filter:drop-shadow(0 8px 16px rgba(0,0,0,.15));transition:transform .4s}
+.dest:hover .art{transform:translateX(-50%) scale(1.08) rotate(-3deg)}
+.dest > *:not(.art){position:relative}
+.glass-btn{position:absolute!important;top:12px;right:12px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#fff;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:2;transition:.2s}
+.glass-btn.liked{background:#fff;color:var(--red)}
+.d-sub{font-size:11px;font-weight:600;opacity:.85}
+.d-city{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.d-price{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:12px;font-size:11.5px;font-weight:700;align-self:flex-start;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+.dates{gap:10px;margin-top:16px}
+.dchip{flex:0 0 58px;height:70px;border-radius:20px;background:#fff;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.dchip small{font-size:11px;color:var(--muted);font-weight:700}
+.dchip b{font-size:18px;font-weight:800}
+.dchip.on{background:var(--ink);color:#fff} .dchip.on small{color:rgba(255,255,255,.6)}
+.fares{display:flex;gap:10px;padding:14px 16px 16px}
+.fare{flex:1;text-align:left;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;transition:.2s}
+.fare:hover:not(:disabled){border-color:var(--blue);background:var(--blue-50)}
+.fare.pref{border-color:#BFD2F8}
+.fare:disabled{opacity:.4;cursor:not-allowed}
+.fare small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.fare b{display:block;font-size:16px;font-weight:800;margin:3px 0 2px;letter-spacing:-.3px}
+.fare em{font-style:normal;font-size:11px;font-weight:700;color:var(--muted)} .fare em.earn{color:var(--green)}
+
+.sum .row{padding:7px 0;font-size:14px} .sum .row span{color:var(--ink2);font-weight:600}
+.sum .total{border-top:1.5px dashed var(--line);margin-top:6px;padding-top:12px}
+.pm{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.pm:last-child{border-bottom:none}
+.pm input{display:none}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #D3DAE5;position:relative;transition:.2s}
+.pm input:checked + .radio{border-color:var(--blue)}
+.pm input:checked + .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
+.pax{display:flex;align-items:center;gap:13px}
+
+.success{width:96px;height:96px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:64px;color:var(--green);background:var(--green-50);box-shadow:0 0 0 12px rgba(22,163,74,.06);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.pnr{display:inline-flex;gap:8px;align-items:center;margin-top:16px;padding:9px 16px;border-radius:999px;background:#fff;box-shadow:var(--sh);font-size:13px;color:var(--muted);font-weight:700}
+.pnr b{color:var(--ink);font-size:17px;letter-spacing:3px}
+.earn-note{display:flex;gap:12px;align-items:center;margin:14px 0 22px;text-align:left}
+
+/* ---------- Trips ---------- */
+.trip-hero{margin-top:20px;border-radius:32px;padding:22px 18px 18px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(400px 220px at 0% 0%,rgba(14,165,164,.35),transparent 60%),radial-gradient(300px 200px at 100% 30%,rgba(50,112,240,.35),transparent 60%),#0F1A2B;
+  box-shadow:0 20px 40px rgba(13,27,42,.25)}
+.trip-hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:14px 14px;pointer-events:none}
+.trip-hero > *{position:relative;z-index:1}
+.th-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.75}
+.th-city{font-size:40px;font-weight:800;letter-spacing:-1.2px;line-height:1.05;margin-top:10px}
+.th-route{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;font-weight:800;opacity:.9}
+.th-path{flex:1;border-top:1.5px dashed rgba(255,255,255,.3);position:relative}
+.th-path i{position:absolute;left:55%;top:50%;transform:translate(-50%,-50%) rotate(90deg);font-size:22px;color:#fff;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));animation:fly 4s ease-in-out infinite}
+@keyframes fly{0%,100%{left:30%}50%{left:70%}}
+.th-date{margin-top:18px;font-size:17px;font-weight:700}
+.th-date b{color:var(--sun);font-size:22px;font-weight:800}
+.tl{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.tl-row{display:flex;gap:8px}
+.tl-time{width:72px;flex-shrink:0;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);display:grid;place-items:center;font-size:14px;font-weight:800}
+.tl-ev{flex:1;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);padding:11px 13px;display:flex;gap:11px;align-items:center}
+.tl-ev i{font-size:21px;opacity:.9}
+.tl-ev b{display:block;font-size:13.5px}
+.tl-ev small{font-size:11.5px;opacity:.6;font-weight:600}
+.slide{margin-top:16px;width:100%;height:66px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;padding:6px;color:#fff}
+.knob{width:54px;height:54px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-size:23px;box-shadow:0 6px 18px rgba(255,200,61,.4);transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.slide:hover .knob{transform:translateX(8px)}
+.slide.done .knob{background:#fff}
+.sl-t{flex:1;text-align:center;font-weight:800;font-size:15px}
+.sl-c{width:54px;display:grid;place-items:center;opacity:.4;font-size:18px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(5px);opacity:.8}}
+
+/* ---------- Rewards ---------- */
+.bal{display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;background:#fff;box-shadow:var(--sh);font-weight:800;font-size:15px}
+.bal i{color:var(--sun-d);font-size:19px}
+.chips{display:flex;gap:8px;margin-top:20px}
+.chip-b{display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:#fff;box-shadow:var(--sh);font-size:13px;font-weight:700;color:var(--ink2);transition:.25s}
+.chip-b i{font-size:17px}
+.chip-b.on{background:var(--sun);color:var(--ink);box-shadow:0 6px 16px rgba(255,200,61,.35)}
+.award-hero{margin-top:18px;height:176px;border-radius:30px;position:relative;overflow:hidden;color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
+  background:linear-gradient(160deg,#9CC8FF 0%,#3F78E8 55%,#1C49B8 100%);box-shadow:0 16px 34px rgba(31,94,219,.3)}
+.award-hero .art{position:absolute;right:-10px;top:-6px;font-size:150px;color:rgba(255,255,255,.9);transform:rotate(-8deg);transition:transform .5s}
+.award-hero:hover .art{transform:rotate(-2deg) translate(-6px,-4px)}
+.award-hero > *:not(.art){position:relative}
+.ah-tag{align-self:flex-start;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ah-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.ah-t{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.ah-s{font-size:12.5px;font-weight:600;opacity:.85;margin-top:2px}
+.rw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rw{background:#fff;border-radius:24px;box-shadow:var(--sh);padding:15px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .2s}
+.rw:hover{transform:translateY(-3px)}
+.rw .tile{margin-bottom:10px}
+.rw b{font-size:13.5px;line-height:1.3}
+.rw small{font-size:11.5px;color:var(--muted);font-weight:600}
+.rw-f{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px}
+.rw-f span:first-child{display:flex;align-items:center;gap:4px;font-weight:800;font-size:13.5px}
+.rw-f span:first-child i{color:var(--sun-d)}
+.rw-f .plus{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+.rw.dis{opacity:.5}
+
+/* ---------- Profile ---------- */
+.prof-head{text-align:center;padding:64px 20px 0}
+.prof-head h2{font-size:21px;font-weight:800;margin-top:12px;letter-spacing:-.3px}
+.tier-badge{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px;color:#fff;background:linear-gradient(135deg,#B7C3D3,#7F8EA5)}
+.tier-badge.Gold{background:linear-gradient(135deg,#F2CF6B,#C08F1F)} .tier-badge.Blue{background:linear-gradient(135deg,#7FA2F2,#2D63DD)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;padding:16px 8px}
+.stats div{text-align:center} .stats div + div{border-left:1px solid var(--line)}
+.stats b{display:block;font-size:20px;font-weight:800} .stats small{font-size:12px;color:var(--muted);font-weight:600}
+.ben-c{flex:0 0 128px;background:#fff;border-radius:22px;box-shadow:var(--sh);padding:14px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;font-weight:700}
+.mrow{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:700;font-size:14px}
+.mrow:last-child{border-bottom:none}
+.mrow span{flex:1} .mrow small{color:var(--muted);font-weight:600;font-size:12.5px}
+.mrow .car{color:#B5BECC;font-size:17px}
+
+.inp{width:100%;height:52px;border:1.5px solid var(--line);border-radius:16px;padding:0 16px;font-size:15px;font-weight:600;outline:none;background:#fff}
+.inp:focus{border-color:var(--blue)}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 6px 4px}
+
+/* ---------- Floating nav (glass) ---------- */
+.nav{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:7px;border-radius:999px;z-index:25;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 36px rgba(13,27,42,.18),inset 0 1px 0 #fff}
+.nav button{height:52px;min-width:52px;padding:0 15px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#7A8597;font-size:23px;
+  transition:background .35s,color .35s,padding .35s}
+.nav button span{max-width:0;overflow:hidden;white-space:nowrap;font-size:13.5px;font-weight:800;transition:max-width .4s cubic-bezier(.3,.9,.3,1),margin .4s}
+.nav button:hover:not(.on){color:var(--ink)}
+.nav button.on{background:var(--ink);color:#fff;padding:0 18px 0 15px}
+.nav button.on span{max-width:90px;margin-left:8px}
+.nav .i-f{display:none} .nav .on .i-r{display:none} .nav .on .i-f{display:inline-block}
+
+/* ---------- Sheet, toast ---------- */
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,10px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:13px;font-weight:700;
+  opacity:0;transition:.3s;pointer-events:none;z-index:50;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-bg{position:absolute;inset:0;background:rgba(13,27,42,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;z-index:40;animation:fade .2s}
+.modal{background:#fff;width:100%;border-radius:34px 34px 0 0;padding:12px 20px 34px;max-height:88%;overflow-y:auto;animation:up .35s cubic-bezier(.2,.9,.3,1)}
+.modal::before{content:"";display:block;width:42px;height:5px;border-radius:5px;background:#DCE2EA;margin:0 auto 18px}
+.modal h3{font-size:19px;font-weight:800;letter-spacing:-.3px}
+@keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(100%)}}
+.qr{width:150px;height:150px;margin:0 auto;display:grid;grid-template-columns:repeat(21,1fr)}
+.qr i{display:block;aspect-ratio:1;border-radius:1px}
+.bp{border-radius:26px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line)}
+.bp-top{background:linear-gradient(160deg,#0D1B2A,#0A2463);color:#fff;padding:18px 20px}
+.bp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:16px 20px}
+.bp-grid small{display:block;font-size:11px;color:var(--muted);font-weight:700} .bp-grid b{font-size:15px}
+
+/* ---------- Dev panel ---------- */
+.dev{width:400px;background:#0F172A;color:#CBD5E1;border-radius:24px;padding:20px;font-size:12.5px;height:820px;display:flex;flex-direction:column;flex-shrink:0;box-shadow:0 20px 50px rgba(13,27,42,.25)}
+.dev h2{color:#fff;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.dev .sub{color:#94A3B8;font-size:12px;margin-bottom:12px;line-height:1.55}
+.dev .cfg{background:#1E293B;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.7}
+.dev .cfg b{color:#7DD3FC;font-weight:normal}
+.dev .tg{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dev .tg button{background:#334155;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px}
+.dev .tg button.on{background:#2563EB}
+.log{flex:1;overflow-y:auto;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.log .e{padding:8px 0;border-bottom:1px solid #1E293B}
+.log .m{display:inline-block;width:46px;font-weight:700}
+.log .GET{color:#4ADE80} .log .POST{color:#FACC15} .log .PUT{color:#60A5FA}
+.log .p{color:#E2E8F0} .log .s2{color:#64748B;font-size:10.5px;margin-top:3px;white-space:pre-wrap;word-break:break-all}
+
+@media (max-width:860px){
+  body{padding:0;background:var(--bg)}
+  .dev{display:none}
+  .phone{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+  .statusbar{display:none}
+  .top,.topbar{padding-top:calc(24px + env(safe-area-inset-top))} .hero-dark{padding-top:calc(28px + env(safe-area-inset-top))} .prof-head{padding-top:calc(28px + env(safe-area-inset-top))}
+  .nav{bottom:calc(14px + env(safe-area-inset-bottom))} .toast{bottom:calc(98px + env(safe-area-inset-bottom))}
+  .screen{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  body{overscroll-behavior:none}
+}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="statusbar"><span id="clock">9:41</span><span class="proto">PROTOTYPE</span><span class="sb-ic"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></span></div>
+  <div class="screen" id="screen"></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="toast" id="toast"></div>
+  <div id="modalRoot"></div>
+</div>
+
+<aside class="dev">
+  <h2><i class="ph-duotone ph-plugs-connected"></i> API интеграцийн самбар</h2>
+  <div class="sub">Апп-ын үйлдэл бүр ямар endpoint дуудаж байгааг харуулна. Одоо <b style="color:#FBBF24">mock</b> өгөгдлөөр ажиллаж байна. MIAT-ын API бэлэн болоход <code>CONFIG.USE_MOCK = false</code> болгож, <code>BASE_URL</code>-ийг солиход хангалттай.</div>
+  <div class="cfg" id="cfgView"></div>
+  <div class="tg"><span>Горим:</span><button id="mockBtn" class="on">Mock</button><button id="liveBtn">Live API</button></div>
+  <div class="log" id="apiLog"></div>
+</aside>
+
+<script>
+/*__CORE_JS__*/
+
+/* =====================================================================
+   5. UI
+   ===================================================================== */
+// Шагналын каталог — icon, өнгөтэй (TODO: API-аас ирэх үед icon/өнгийг ангиллаар нь map хийнэ)
+DB.rewards = [
+  { id:'r1', icon:'ph-crown-simple',      color:'sun',    title:'Бизнес ангилал руу ахиулах', desc:'Ойрын зайн нэг чиглэл', cost:20000, cat:'flight' },
+  { id:'r2', icon:'ph-suitcase-rolling',  color:'orange', title:'Нэмэлт ачаа 23кг',          desc:'Нэг чиглэлд',          cost:8000,  cat:'flight' },
+  { id:'r3', icon:'ph-armchair',          color:'violet', title:'Бизнес танхим',             desc:'Чингис хаан ОУНБ',     cost:5000,  cat:'flight' },
+  { id:'r4', icon:'ph-seat',              color:'blue',   title:'Урд эгнээний суудал',       desc:'Нэмэлт хөлийн зай',    cost:3000,  cat:'flight' },
+  { id:'r5', icon:'ph-bed',               color:'teal',   title:'Зочид буудал −20%',         desc:'Түнш буудлууд',        cost:4000,  cat:'partner' },
+  { id:'r6', icon:'ph-fork-knife',        color:'red',    title:'Ресторан ваучер 50,000₮',   desc:'Түнш ресторанууд',     cost:6000,  cat:'partner' },
+  { id:'r7', icon:'ph-taxi',              color:'sun',    title:'Нисэх буудлын тээвэр',      desc:'Нэг чиглэл',           cost:3500,  cat:'partner' },
+  { id:'r8', icon:'ph-coffee',            color:'orange', title:'Кофе шоп ваучер',           desc:'Нисэх буудал дээр',    cost:1500,  cat:'partner' },
+];
+
+const DEST = {
+  NRT:{ g:'linear-gradient(160deg,#FFA8B8 0%,#8C7CF0 100%)', ic:'ph-mountains',     sub:'Япон' },
+  ICN:{ g:'linear-gradient(160deg,#6EE7D8 0%,#2F6BDB 100%)', ic:'ph-buildings',     sub:'Өмнөд Солонгос' },
+  BKK:{ g:'linear-gradient(160deg,#FFC977 0%,#FF6A5C 100%)', ic:'ph-flower-lotus',  sub:'Тайланд' },
+  FRA:{ g:'linear-gradient(160deg,#A9BEDF 0%,#3C4E7E 100%)', ic:'ph-castle-turret', sub:'Герман' },
+  IST:{ g:'linear-gradient(160deg,#DBA8FF 0%,#5A3DAA 100%)', ic:'ph-mosque',        sub:'Турк' },
+  HKG:{ g:'linear-gradient(160deg,#7FDBFF 0%,#2563D9 100%)', ic:'ph-city',          sub:'Хятад' },
+};
+const POPULAR = ['NRT','ICN','BKK','FRA','IST','HKG'];
+
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const mnt = n => fmt(n) + '₮';
+const today = () => new Date().toISOString().slice(0,10);
+const WD = ['Ня','Да','Мя','Лх','Пү','Ба','Бя'];
+const WDF = ['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];
+const dObj = d => new Date(d+'T00:00:00');
+const iso = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const mnDate = d => { const x=dObj(d); return `${x.getMonth()+1}-р сарын ${x.getDate()}`; };
+const mnShort = d => { const x=dObj(d); return `${String(x.getMonth()+1).padStart(2,'0')}.${String(x.getDate()).padStart(2,'0')} · ${WD[x.getDay()]}`; };
+const addMin = (t,m) => { const [h,mm]=t.split(':').map(Number); const v=((h*60+mm+m)%1440+1440)%1440; return `${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`; };
+const durOf = (from,to) => { const d = from==='ULN'?to:from; const m=Math.round(AIRPORTS[d].mi/7.2+35); return `${Math.floor(m/60)}ц ${m%60}м`; };
+const sortB = bk => bk.slice().sort((a,b)=>(a.date+a.dep).localeCompare(b.date+b.dep));
+const cabinMn = c => c==='Business'?'Бизнес':'Энгийн';
+
+const state = { tab:'home', view:null, search:{ from:'ULN', to:'NRT', date:'', pax:1, cabin:'Economy' }, payPref:'money', hide:false, rwCat:'all' };
+
+const TABS = [ ['home','Нүүр','ph-house'], ['book','Захиалах','ph-airplane-tilt'], ['trips','Аяллууд','ph-ticket'], ['rewards','Шагнал','ph-gift'], ['profile','Профайл','ph-user-circle'] ];
+function renderTabs(){
+  const bar=$('#nav');
+  if(!bar.children.length) bar.innerHTML = TABS.map(([k,l,i]) => `<button data-k="${k}" onclick="go('${k}')" aria-label="${l}"><i class="ph ${i} i-r"></i><i class="ph-fill ${i} i-f"></i><span>${l}</span></button>`).join('');
+  bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.k===state.tab));
+}
+function go(tab, view=null){ state.tab=tab; state.view=view; renderTabs(); render(); $('#screen').scrollTop=0; }
+const S = html => { $('#screen').innerHTML = html; };
+function loading(){ S('<div class="spinner"></div>'); }
+function toast(msg, icon='ph-check-circle'){ const t=$('#toast'); t.innerHTML=`<i class="ph-fill ${icon}"></i>${msg}`; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
+function modal(html){ $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+const topbar = (title, back, right) => `<div class="topbar"><button class="icon-btn" onclick="${back}"><i class="ph-bold ph-caret-left"></i></button><h2>${title}</h2>${right||'<span style="width:46px"></span>'}</div>`;
+
+async function render(){
+  const v = state.view || state.tab;
+  $('#phone').classList.toggle('dark', v==='book');
+  try{ if(VIEWS[v]) await VIEWS[v](); }
+  catch(e){ S(`<div class="wrap" style="padding-top:80px"><div class="card" style="color:var(--red)">Алдаа: ${e.message}</div></div>`); }
+}
+function tierInfo(m){
+  const idx=TIERS.findIndex(t=>t.name===m.tier), next=TIERS[idx+1];
+  return { next, pct: next? Math.min(100, m.tierMiles/next.min*100) : 100, left: next? next.min-m.tierMiles : 0 };
+}
+
+/* ---------- Reusable blocks ---------- */
+function routeHTML(from,to,dep,arr){
+  return `<div class="tk-route">
+    <div><div class="tk-code">${from}</div><div class="tk-time">${dep}</div><div class="tk-city">${AIRPORTS[from].city}</div></div>
+    <div class="tk-line"><div class="tk-dur">${durOf(from,to)}</div><div class="ln"><i class="ph-fill ph-airplane"></i></div><div class="tk-dur">Шууд</div></div>
+    <div style="text-align:right"><div class="tk-code">${to}</div><div class="tk-time">${arr}</div><div class="tk-city">${AIRPORTS[to].city}</div></div>
+  </div>`;
+}
+function ticketHTML(b, action=''){
+  const ci = b.status==='Check-in хийсэн';
+  return `<div class="ticket">
+    <div class="tk-top">
+      <div class="row"><div class="tk-air"><span class="tk-logo"><i class="ph-fill ph-airplane-tilt"></i></span>MIAT · ${b.flight}</div><span class="chip ${ci?'info':'ok'}"><i class="ph-fill ${ci?'ph-seal-check':'ph-check-circle'}"></i>${b.status}</span></div>
+      ${routeHTML(b.from,b.to,b.dep,b.arr)}
+    </div>
+    <div class="tk-sep"></div>
+    <div class="tk-bot"><div><small>Огноо</small><b>${mnShort(b.date)}</b></div><div><small>Суудал</small><b>${b.seat}</b></div><div><small>Ангилал</small><b>${cabinMn(b.cabin)}</b></div>${action}</div>
+  </div>`;
+}
+function txIcon(t){
+  if(/OM\d/.test(t.title)) return t.type==='earn' ? ['ph-airplane-takeoff','blue'] : ['ph-ticket','violet'];
+  if(/буудал/i.test(t.title)) return ['ph-bed','teal'];
+  if(/ачаа/i.test(t.title)) return ['ph-suitcase-rolling','orange'];
+  if(/танхим/i.test(t.title)) return ['ph-armchair','violet'];
+  return t.type==='earn' ? ['ph-coins','green'] : ['ph-gift','red'];
+}
+function txRow(t){
+  const [i,c]=txIcon(t);
+  return `<div class="tx"><div class="tile sm ${c}"><i class="ph-duotone ${i}"></i></div><div class="main"><div class="t">${t.title}</div><div class="s">${mnDate(t.date)} · ${t.note}</div></div><div class="amt ${t.type}">${t.amount>0?'+':'−'}${fmt(Math.abs(t.amount))}</div></div>`;
+}
+function destCard(c){
+  const d=DEST[c], a=AIRPORTS[c], miles=state.payPref==='miles';
+  return `<div class="dest" style="background:${d.g}" onclick="state.search.from='ULN';state.search.to='${c}';doSearch()">
+    <i class="ph-duotone ${d.ic} art"></i>
+    <button class="glass-btn" onclick="event.stopPropagation();this.classList.toggle('liked')"><i class="ph-fill ph-heart"></i></button>
+    <div class="d-sub">${d.sub}</div><div class="d-city">${a.city}</div>
+    <div class="d-price">${miles ? fmt(awardMiles(a.mi,'Economy'))+' миль' : mnt(a.price)+'-аас'}</div>
+  </div>`;
+}
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+const VIEWS = {
+  /* ---------- НҮҮР ---------- */
+  async home(){
+    loading();
+    const [m, tx, bk] = await Promise.all([API.getProfile(), API.getTransactions(), API.getBookings()]);
+    const ti=tierInfo(m), up=sortB(bk)[0];
+    S(`
+    <div class="top">
+      <div class="hello"><div class="avatar">${m.name[0]}</div><div><small>Сайн байна уу 👋</small><b>${m.name.split(' ')[0]}</b></div></div>
+      <button class="icon-btn" onclick="toast('Шинэ мэдэгдэл алга','ph-bell')"><i class="ph ph-bell"></i><span class="dot"></span></button>
+    </div>
+    <div class="wallet">
+      <div class="w-back"></div>
+      <div class="w-card t-${m.tier}" onclick="showCard()">
+        <div class="row"><div><div class="w-brand">BLUE SKY</div><div class="w-sub">MIAT Mongolian Airlines</div></div><div class="w-tier">${m.tier}</div></div>
+      </div>
+      <div class="w-pocket">
+        <div class="row" style="position:relative;z-index:1"><div class="w-lbl">Нийт миль</div><div class="w-lbl" style="letter-spacing:1.5px">•••• ${m.id.slice(-4)}</div></div>
+        <div class="w-amt" style="position:relative;z-index:1">${state.hide?'••••••':fmt(m.miles)}<span>миль</span></div>
+        <div class="row" style="margin-top:18px">
+          <button class="pill-glass" onclick="state.payPref='miles';go('book')"><i class="ph-bold ph-plus"></i>Милээр нисэх</button>
+          <div style="display:flex;gap:8px"><button class="round-glass" onclick="showCard()" aria-label="QR"><i class="ph ph-qr-code"></i></button><button class="round-glass" onclick="state.hide=!state.hide;render()" aria-label="Нуух"><i class="ph ${state.hide?'ph-eye':'ph-eye-slash'}"></i></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="card tier-card">
+        <div class="tile sun"><i class="ph-duotone ph-medal"></i></div>
+        <div style="flex:1;min-width:0">
+          ${ti.next ? `<div class="row"><b style="font-size:14px">${ti.next.name} түвшин хүртэл</b><span class="s"><b style="color:var(--ink)">${fmt(ti.left)}</b> миль</span></div>
+          <div class="progress"><div style="width:${ti.pct}%"></div></div>
+          <div class="s">${m.expiring?`<span style="color:var(--orange)">${fmt(m.expiring.miles)} миль ${mnDate(m.expiring.date)}-нд дуусна</span>`:''}</div>` : '<b>Хамгийн дээд түвшин ✨</b>'}
+        </div>
+      </div>
+      <div class="qa">
+        <button onclick="state.payPref='money';go('book')"><span class="tile blue"><i class="ph-duotone ph-airplane-tilt"></i></span>Тийз</button>
+        <button onclick="state.payPref='miles';go('book')"><span class="tile sun"><i class="ph-duotone ph-star-four"></i></span>Милээр</button>
+        <button onclick="go('home','history')"><span class="tile violet"><i class="ph-duotone ph-chart-line-up"></i></span>Түүх</button>
+        <button onclick="go('home','claim')"><span class="tile green"><i class="ph-duotone ph-file-plus"></i></span>Миль нэхэх</button>
+      </div>
+      ${up ? `<div class="section"><div class="sh"><h3>Идэвхтэй тийз</h3><a onclick="go('trips')">Бүгд</a></div>${ticketHTML(up)}</div>` : ''}
+      <div class="section"><div class="sh"><h3>Сүүлийн гүйлгээ</h3><a onclick="go('home','history')">Бүгд</a></div>
+        <div class="card list">${tx.slice(0,4).map(txRow).join('')}</div></div>
+    </div>`);
+  },
+
+  /* ---------- МИЛИЙН ТҮҮХ ---------- */
+  async history(){
+    loading();
+    const tx = await API.getTransactions();
+    const earn=tx.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0), burn=tx.filter(t=>t.amount<0).reduce((s,t)=>s-t.amount,0);
+    S(topbar('Милийн түүх',"go('home')",`<button class="icon-btn" onclick="toast('Шүүлтүүр — удахгүй','ph-funnel')"><i class="ph ph-funnel-simple"></i></button>`) + `
+    <div class="wrap" style="margin-top:22px">
+      <div class="grid2" style="margin-top:0">
+        <div class="card"><div class="tile sm green" style="margin-bottom:12px"><i class="ph-duotone ph-trend-up"></i></div><div class="s">Цуглуулсан</div><b style="font-size:20px;color:var(--green)">+${fmt(earn)}</b></div>
+        <div class="card"><div class="tile sm red" style="margin-bottom:12px"><i class="ph-duotone ph-trend-down"></i></div><div class="s">Зарцуулсан</div><b style="font-size:20px;color:var(--red)">−${fmt(burn)}</b></div>
+      </div>
+      <div class="section"><div class="sh"><h3>Бүх гүйлгээ</h3><span class="s">${tx.length}</span></div><div class="card list">${tx.map(txRow).join('')}</div></div>
+    </div>`);
+  },
+
+  /* ---------- МИЛЬ НЭХЭМЖЛЭХ ---------- */
+  async claim(){
+    S(topbar('Алдагдсан миль',"go('home')") + `
+    <div class="wrap" style="margin-top:22px">
+      <div class="card" style="display:flex;gap:14px;align-items:center;background:var(--blue-50);box-shadow:none">
+        <div class="tile" style="background:#fff;color:var(--blue)"><i class="ph-duotone ph-info"></i></div>
+        <div class="s" style="color:var(--ink2)">Нислэгийн миль орж ирээгүй бол тийзний мэдээллээ оруулж нэхэмжлэнэ үү. (6 сарын дотор — mock дүрэм)</div>
+      </div>
+      <div class="section">
+        <label class="lbl">Тийзний дугаар</label><input class="inp" id="cTkt" placeholder="289 1234567890">
+        <label class="lbl" style="margin-top:16px">Нислэгийн дугаар</label><input class="inp" id="cFlt" placeholder="OM301">
+        <label class="lbl" style="margin-top:16px">Нислэгийн огноо</label><input class="inp" id="cDate" type="date">
+        <button class="btn" style="margin-top:26px" onclick="submitClaim()"><i class="ph-bold ph-paper-plane-tilt"></i>Илгээх</button>
+      </div>
+    </div>`);
+  },
+
+  /* ---------- ЗАХИАЛАХ ---------- */
+  async book(){
+    const s=state.search, A=AIRPORTS, miles=state.payPref==='miles';
+    if(!s.date){ const d=new Date(); d.setDate(d.getDate()+14); s.date=iso(d); }
+    const opts = sel => Object.entries(A).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v.city} (${k})</option>`).join('');
+    S(`
+    <div class="hero-dark">
+      <div class="row"><div><div class="hd-s">Сайн байна уу, ${DB.member.name.split(' ')[0]} ✈️</div><h1>Хаашаа нисэх вэ?</h1></div>
+        <button class="icon-btn dark" onclick="toast('Шинэ мэдэгдэл алга','ph-bell')"><i class="ph ph-bell"></i></button></div>
+      <div class="seg-d">
+        <button class="${!miles?'on':''}" onclick="setPay('money')"><i class="ph-bold ph-credit-card"></i>Мөнгөөр</button>
+        <button class="${miles?'on sun':''}" onclick="setPay('miles')"><i class="ph-bold ph-star-four"></i>Милээр</button>
+      </div>
+    </div>
+    <div class="card form-card">
+      <div class="ft-wrap">
+        <div class="fbox"><div class="tile sm blue"><i class="ph-duotone ph-airplane-takeoff"></i></div>
+          <div><small>Хаанаас</small><div class="v">${A[s.from].city}<span class="code">${s.from}</span></div><div class="sub">${A[s.from].en}</div></div>
+          <select onchange="state.search.from=this.value;render()">${opts(s.from)}</select></div>
+        <button class="swap" onclick="swap()" aria-label="Солих"><i class="ph-bold ph-arrows-down-up"></i></button>
+        <div class="fbox"><div class="tile sm blue"><i class="ph-duotone ph-airplane-landing"></i></div>
+          <div><small>Хаашаа</small><div class="v">${A[s.to].city}<span class="code">${s.to}</span></div><div class="sub">${A[s.to].en}</div></div>
+          <select onchange="state.search.to=this.value;render()">${opts(s.to)}</select></div>
+      </div>
+      <div class="grid2">
+        <div class="fbox"><div><small>Явах өдөр</small><div class="v sm"><i class="ph-duotone ph-calendar-dots"></i>${mnShort(s.date)}</div></div>
+          <input type="date" value="${s.date}" min="${today()}" onclick="try{this.showPicker()}catch(e){}" onchange="if(this.value){state.search.date=this.value;render()}"></div>
+        <div class="fbox"><div><small>Зорчигч</small><div class="v sm"><i class="ph-duotone ph-users-three"></i>${s.pax} хүн</div></div>
+          <select onchange="state.search.pax=+this.value;render()">${[1,2,3,4].map(n=>`<option ${n==s.pax?'selected':''}>${n}</option>`).join('')}</select></div>
+      </div>
+      <div class="fbox" style="margin-top:10px"><div style="flex:1"><small>Ангилал</small><div class="v sm"><i class="ph-duotone ph-seat"></i>${cabinMn(s.cabin)}</div></div><i class="ph ph-caret-down" style="color:var(--muted)"></i>
+        <select onchange="state.search.cabin=this.value;render()"><option value="Economy" ${s.cabin==='Economy'?'selected':''}>Энгийн</option><option value="Business" ${s.cabin==='Business'?'selected':''}>Бизнес</option></select></div>
+      <button class="btn ${miles?'sun':''}" style="margin-top:16px" onclick="doSearch()"><i class="ph-bold ph-magnifying-glass"></i>Нислэг хайх</button>
+    </div>
+    <div class="wrap"><div class="section"><div class="sh"><h3>Түгээмэл чиглэл</h3><a onclick="toast('Бүх чиглэл — удахгүй','ph-globe')">Бүгд</a></div>
+      <div class="hscroll">${POPULAR.map(destCard).join('')}</div></div></div>`);
+  },
+
+  async results(){
+    const s=state.search, miles=state.payPref==='miles', m=DB.member;
+    const base=dObj(s.date), t0=dObj(today()), days=[];
+    for(let k=-2;k<=4;k++){ const d=new Date(base); d.setDate(d.getDate()+k); if(d>=t0) days.push(d); }
+    const head = topbar(`${s.from}<i class="ph-bold ph-arrow-right" style="font-size:15px;color:var(--muted)"></i>${s.to}`, "go('book')",
+      `<button class="icon-btn" onclick="toast('Шүүлтүүр — удахгүй','ph-sliders')"><i class="ph ph-sliders-horizontal"></i></button>`);
+    const strip = `<div class="hscroll dates">${days.map(d=>`<button class="dchip ${iso(d)===s.date?'on':''}" onclick="state.search.date='${iso(d)}';render()"><small>${WD[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('')}</div>`;
+    const intro = `<p class="s" style="text-align:center;margin-top:6px">${AIRPORTS[s.from].city} → ${AIRPORTS[s.to].city} · ${s.pax} зорчигч · ${miles?'Милээр':'Мөнгөөр'}</p>`;
+    S(head + `<div class="wrap">${intro}${strip}<div class="spinner"></div></div>`);
+    const res = await API.searchFlights(s); state.results=res;
+    S(head + `<div class="wrap">${intro}${strip}
+      ${miles?`<div class="card row" style="margin-top:18px;background:var(--sun-50);box-shadow:none;padding:14px 18px"><span style="font-weight:700;display:flex;gap:8px;align-items:center"><i class="ph-fill ph-coin" style="color:var(--sun-d);font-size:20px"></i>Таны үлдэгдэл</span><b>${fmt(m.miles)} миль</b></div>`:''}
+      <div class="section" style="margin-top:18px">
+      ${res.map((f,i)=>`<div class="ticket" style="margin-bottom:14px">
+        <div class="tk-top">
+          <div class="row"><div class="tk-air"><span class="tk-logo"><i class="ph-fill ph-airplane-tilt"></i></span>MIAT · ${f.flight}</div><span class="chip ink"><i class="ph-fill ph-armchair"></i>${f.fares[s.cabin].seats} суудал</span></div>
+          ${routeHTML(f.from,f.to,f.dep,f.arr)}
+        </div>
+        <div class="tk-sep"></div>
+        <div class="fares">${['Economy','Business'].map(c=>{ const fr=f.fares[c], ok=!miles||m.miles>=fr.award;
+          return `<button class="fare ${s.cabin===c?'pref':''}" ${ok?'':'disabled'} onclick="selectFare(${i},'${c}')"><small>${cabinMn(c)}</small><b>${miles?fmt(fr.award)+' миль':mnt(fr.price)}</b><em class="${miles?'':'earn'}">${miles?(ok?'+ татвар, хураамж':'Миль хүрэлцэхгүй'):'+'+fmt(earnMiles(f.miles,c,m.tier)*s.pax)+' миль'}</em></button>`; }).join('')}</div>
+      </div>`).join('')}</div></div>`);
+  },
+
+  async checkout(){
+    const f=state.selected, c=state.cabin, s=state.search, fr=f.fares[c], m=DB.member, miles=state.payPref==='miles', tax=85000*s.pax;
+    const PM=[ {n:'QPay',d:'Банкны аппаар QR уншуулах',i:'ph-qr-code',c:'blue'}, {n:'SocialPay',d:'Голомт банк',i:'ph-device-mobile',c:'violet'}, {n:'Карт',d:'Visa / Mastercard',i:'ph-credit-card',c:'orange'} ];
+    S(topbar('Захиалга баталгаажуулах',"state.view='results';render()") + `
+    <div class="wrap" style="margin-top:22px">
+      <div class="ticket"><div class="tk-top"><div class="row"><div class="tk-air"><span class="tk-logo"><i class="ph-fill ph-airplane-tilt"></i></span>MIAT · ${f.flight}</div><span class="chip info">${cabinMn(c)}</span></div>${routeHTML(f.from,f.to,f.dep,f.arr)}</div>
+        <div class="tk-sep"></div><div class="tk-bot"><div><small>Огноо</small><b>${mnShort(f.date)}</b></div><div><small>Зорчигч</small><b>${s.pax}</b></div><div><small>Ачаа</small><b>${c==='Business'?'2×32кг':'1×23кг'}</b></div></div></div>
+      <div class="section"><div class="sh"><h3>Зорчигч</h3></div>
+        <div class="card pax"><div class="avatar">${m.name[0]}</div><div style="flex:1;min-width:0"><b>${m.nameEn}</b><div class="s">Blue Sky · ${m.id}</div></div><span class="chip info"><i class="ph-fill ph-medal"></i>${m.tier}</span></div>
+        ${s.pax>1?`<p class="s" style="margin:10px 4px 0">+ ${s.pax-1} зорчигчийн паспортын мэдээллийг дараагийн алхамд оруулна</p>`:''}</div>
+      <div class="section"><div class="sh"><h3>Төлбөрийн задаргаа</h3></div>
+        <div class="card sum">
+          ${miles?`<div class="row"><span>Тийз</span><b>${fmt(fr.award)} миль</b></div><div class="row"><span>Татвар, хураамж</span><b>${mnt(tax)}</b></div>
+            <div class="row total"><span>Үлдэх миль</span><b>${fmt(m.miles-fr.award)}</b></div>`
+          :`<div class="row"><span>Тийзний үнэ</span><b>${mnt(fr.price)}</b></div><div class="row"><span>Татвар, хураамж</span><b>${mnt(tax)}</b></div>
+            <div class="row total"><b>Нийт</b><b style="font-size:19px">${mnt(fr.price+tax)}</b></div>
+            <div class="row" style="padding-bottom:0"><span style="color:var(--green);display:flex;gap:6px;align-items:center"><i class="ph-fill ph-coins"></i>Цуглуулах миль</span><b style="color:var(--green)">+${fmt(earnMiles(f.miles,c,m.tier)*s.pax)}</b></div>`}
+        </div></div>
+      <div class="section"><div class="sh"><h3>Төлбөрийн хэрэгсэл</h3></div>
+        <div class="card list">${PM.map((p,i)=>`<label class="pm"><div class="tile sm ${p.c}"><i class="ph-duotone ${p.i}"></i></div><div style="flex:1"><b style="font-size:14px">${p.n}</b><div class="s">${p.d}</div></div><input type="radio" name="pm" value="${p.n}" ${i?'':'checked'}><span class="radio"></span></label>`).join('')}</div></div>
+      <button class="btn ${miles?'sun':''}" id="payBtn" style="margin-top:26px" onclick="confirmBooking()"><i class="ph-bold ph-lock-simple"></i>${miles?`${fmt(fr.award)} миль + ${mnt(tax)}`:`${mnt(fr.price+tax)} төлөх`}</button>
+    </div>`);
+  },
+
+  async confirmed(){
+    const b=state.lastBooking;
+    S(`<div class="wrap" style="padding-top:76px;text-align:center">
+      <div class="success"><i class="ph-fill ph-check-circle"></i></div>
+      <h2 class="ttl" style="margin-top:22px">Захиалга амжилттай!</h2>
+      <p class="s" style="margin-top:4px">Цахим тийз таны и-мэйл рүү илгээгдлээ</p>
+      <div class="pnr">PNR <b>${b.pnr}</b></div>
+      <div style="text-align:left;margin-top:24px">${ticketHTML(b)}</div>
+      ${b.earn?`<div class="card earn-note"><div class="tile sm green"><i class="ph-duotone ph-coins"></i></div><div><b>+${fmt(b.earn)} миль</b><div class="s">Нислэгийн дараа дансанд орно</div></div></div>`:'<div style="height:22px"></div>'}
+      <button class="btn" onclick="go('trips')"><i class="ph-bold ph-ticket"></i>Миний аяллууд</button>
+      <button class="btn ghost" onclick="go('home')">Нүүр хуудас</button>
+    </div>`);
+  },
+
+  /* ---------- АЯЛЛУУД ---------- */
+  async trips(){
+    loading();
+    const bk=sortB(await API.getBookings()), [h,...rest]=bk;
+    let html = `<div class="top"><div><div class="s">Нийт ${bk.length} захиалга</div><h1 class="ttl">Миний аяллууд</h1></div><button class="icon-btn" onclick="go('book')"><i class="ph-bold ph-plus"></i></button></div><div class="wrap">`;
+    if(h){
+      const ci=h.status==='Check-in хийсэн', x=dObj(h.date);
+      const steps=[
+        ['−24ц', 'Онлайн check-in нээгдэнэ', ci?'Хийгдсэн ✓':'Энэ аппаас', 'ph-device-mobile'],
+        [addMin(h.dep,-150), 'Нисэх буудалд ирэх', `${AIRPORTS[h.from].city} · ${h.from}`, 'ph-car-profile'],
+        [addMin(h.dep,-40), 'Онгоцонд суух', `Гарц ${h.gate||'—'} · Суудал ${h.seat}`, 'ph-door-open'],
+        [h.dep, 'Хөөрөх', `MIAT ${h.flight} · ${durOf(h.from,h.to)}`, 'ph-airplane-takeoff'],
+        [h.arr, 'Газардах', AIRPORTS[h.to].en, 'ph-airplane-landing'],
+      ];
+      html += `<div class="trip-hero">
+        <div class="th-top"><span>Дараагийн аялал</span><span>PNR ${h.pnr}</span></div>
+        <div class="th-city">${AIRPORTS[h.to].city}</div>
+        <div class="th-route"><span>${h.from}</span><div class="th-path"><i class="ph-fill ph-airplane"></i></div><span>${h.to}</span></div>
+        <div class="th-date"><b>${x.getDate()}</b> &nbsp;${x.getMonth()+1}-р сар, ${WDF[x.getDay()]}</div>
+        <div class="tl">${steps.map(st=>`<div class="tl-row"><div class="tl-time">${st[0]}</div><div class="tl-ev"><i class="ph-duotone ${st[3]}"></i><div><b>${st[1]}</b><small>${st[2]}</small></div></div></div>`).join('')}</div>
+        <button class="slide ${ci?'done':''}" onclick="${ci?`showBP('${h.pnr}')`:`doCheckin('${h.pnr}')`}"><span class="knob"><i class="ph-bold ${ci?'ph-qr-code':'ph-check'}"></i></span><span class="sl-t">${ci?'Boarding pass харах':'Check-in хийх'}</span><span class="sl-c"><i class="ph-bold ph-caret-double-right"></i></span></button>
+      </div>`;
+    } else {
+      html += `<div class="card" style="text-align:center;margin-top:24px;padding:36px 20px"><div class="tile blue" style="margin:0 auto 14px"><i class="ph-duotone ph-airplane-tilt"></i></div><b>Захиалга алга</b><p class="s" style="margin:4px 0 18px">Дараагийн аяллаа төлөвлөөрэй</p><button class="btn" onclick="go('book')">Тийз хайх</button></div>`;
+    }
+    if(rest.length) html += `<div class="section"><div class="sh"><h3>Бусад захиалга</h3></div>${rest.map(b=>ticketHTML(b, b.status==='Check-in хийсэн'
+        ? `<button class="mini" onclick="showBP('${b.pnr}')"><i class="ph ph-qr-code"></i></button>`
+        : `<button class="mini blue" onclick="doCheckin('${b.pnr}')">Check-in</button>`)).join('<div style="height:14px"></div>')}</div>`;
+    S(html+'</div>');
+  },
+
+  /* ---------- ШАГНАЛ ---------- */
+  async rewards(){
+    loading();
+    const [rw, m] = await Promise.all([API.getRewards(), API.getProfile()]);
+    const cat=state.rwCat, list=rw.filter(r=>cat==='all'||r.cat===cat);
+    S(`<div class="top"><div><div class="s">Милээ зарцуулах</div><h1 class="ttl">Шагнал</h1></div><div class="bal"><i class="ph-fill ph-coin"></i>${fmt(m.miles)}</div></div>
+    <div class="wrap">
+      <div class="chips">${[['all','Бүгд','ph-squares-four'],['flight','Нислэг','ph-airplane-tilt'],['partner','Түнш','ph-storefront']].map(([k,l,i])=>`<button class="chip-b ${cat===k?'on':''}" onclick="state.rwCat='${k}';render()"><i class="ph${cat===k?'-fill':''} ${i}"></i>${l}</button>`).join('')}</div>
+      <div class="award-hero" onclick="state.payPref='miles';go('book')">
+        <i class="ph-duotone ph-airplane-in-flight art"></i>
+        <div class="ah-tag">✦ Шагналын тийз</div>
+        <div class="ah-bot"><div><div class="ah-t">Милээрээ нисээрэй</div><div class="ah-s">Сөүл 25,000 милээс эхэлнэ</div></div><span class="round-glass"><i class="ph-bold ph-arrow-up-right"></i></span></div>
+      </div>
+      <div class="section"><div class="sh"><h3>${cat==='partner'?'Түнш байгууллага':cat==='flight'?'Нислэгийн үйлчилгээ':'Бүх шагнал'}</h3><span class="s">${list.length} санал</span></div>
+        <div class="rw-grid">${list.map(r=>{ const ok=m.miles>=r.cost;
+          return `<div class="rw ${ok?'':'dis'}" onclick="${ok?`askRedeem('${r.id}')`:`toast('Миль хүрэлцэхгүй','ph-warning-circle')`}">
+            <div class="tile ${r.color}"><i class="ph-duotone ${r.icon}"></i></div><b>${r.title}</b><small>${r.desc}</small>
+            <div class="rw-f"><span><i class="ph-fill ph-coin"></i>${fmt(r.cost)}</span><span class="plus"><i class="ph-bold ph-plus"></i></span></div></div>`; }).join('')}</div></div>
+    </div>`);
+  },
+
+  /* ---------- ПРОФАЙЛ ---------- */
+  async profile(){
+    loading();
+    const m = await API.getProfile();
+    const BEN = {
+      Blue:[['ph-coins','Миль цуглуулах'],['ph-airplane-tilt','Шагналын тийз']],
+      Silver:[['ph-coins','+25% бонус миль'],['ph-lightning','Тэргүүн check-in'],['ph-suitcase','+10кг ачаа'],['ph-armchair','Танхим −50%']],
+      Gold:[['ph-coins','+50% бонус миль'],['ph-armchair','Бизнес танхим'],['ph-crown-simple','Тэргүүн суулт'],['ph-suitcase','+20кг ачаа']],
+    };
+    const MENU=[ ['ph-identification-card','Хувийн мэдээлэл','blue',''], ['ph-identification-badge','Паспорт','teal','•••• 4821'], ['ph-bell-ringing','Мэдэгдэл','orange',''],
+      ['ph-globe-hemisphere-east','Хэл','violet','Монгол'], ['ph-shield-check','Нууцлал, аюулгүй байдал','green',''], ['ph-headset','Тусламж','ink',''], ['ph-sign-out','Гарах','red',''] ];
+    S(`<div class="prof-head"><div class="avatar xl">${m.name[0]}</div><h2>${m.name}</h2><p class="s">${m.id} · ${m.since} оноос гишүүн</p>
+      <span class="tier-badge ${m.tier}"><i class="ph-fill ph-medal"></i>${m.tier.toUpperCase()}</span></div>
+    <div class="wrap">
+      <div class="card stats"><div><b>14</b><small>Нислэг</small></div><div><b>${(m.miles/1000).toFixed(1)}K</b><small>Миль</small></div><div><b>6</b><small>Улс</small></div></div>
+      <div class="section"><div class="sh"><h3>${m.tier} давуу тал</h3></div>
+        <div class="hscroll">${BEN[m.tier].map(([i,t])=>`<div class="ben-c"><div class="tile sm blue"><i class="ph-duotone ${i}"></i></div>${t}</div>`).join('')}</div></div>
+      <div class="section"><div class="card list">${MENU.map(([i,t,c,sub])=>`<div class="mrow" onclick="toast('${t}','ph-info')"><div class="tile sm ${c}"><i class="ph-duotone ${i}"></i></div><span>${t}</span>${sub?`<small>${sub}</small>`:''}<i class="ph-bold ph-caret-right car"></i></div>`).join('')}</div></div>
+    </div>`);
+  },
+};
+
+/* ---------- Үйлдлүүд ---------- */
+function setPay(p){ state.payPref=p; render(); }
+function swap(){ const s=state.search; [s.from,s.to]=[s.to,s.from]; render(); }
+function doSearch(){
+  const s=state.search;
+  if(s.from===s.to) return toast('Хаанаас, хаашаа ижил байна','ph-warning-circle');
+  if(s.from!=='ULN' && s.to!=='ULN') return toast('Mock: зөвхөн УБ-аас/руу','ph-warning-circle');
+  state.view='results'; render(); $('#screen').scrollTop=0;
+}
+function selectFare(i,cabin){ state.selected=state.results[i]; state.cabin=cabin; state.view='checkout'; render(); $('#screen').scrollTop=0; }
+async function confirmBooking(){
+  const btn=$('#payBtn'); btn.disabled=true; btn.innerHTML='<i class="ph-bold ph-spinner-gap"></i>Боловсруулж байна...';
+  try{
+    const miles=state.payPref==='miles', s=state.search, fr=state.selected.fares[state.cabin];
+    const method=document.querySelector('input[name=pm]:checked').value;
+    const b=await API.createBooking({ flight:state.selected, cabin:state.cabin, pax:s.pax, payWith:miles?'miles':'money', memberId:DB.member.id });
+    await API.createPayment(b.pnr, method, (miles?0:fr.price)+85000*s.pax);
+    state.lastBooking=b; state.view='confirmed'; render(); $('#screen').scrollTop=0;
+  }catch(e){ toast(e.message,'ph-warning-circle'); btn.disabled=false; btn.textContent='Дахин оролдох'; }
+}
+async function doCheckin(pnr){ await API.checkIn(pnr); toast('Check-in амжилттай'); render(); }
+async function submitClaim(){
+  const d={ ticket:$('#cTkt').value, flight:$('#cFlt').value, date:$('#cDate').value };
+  if(!d.ticket||!d.flight||!d.date) return toast('Бүх талбарыг бөглөнө үү','ph-warning-circle');
+  const r=await API.claimMissingMiles(d); toast(`Хүсэлт ${r.claimId} илгээгдлээ`); go('home');
+}
+function askRedeem(id){
+  const r=DB.rewards.find(x=>x.id===id);
+  modal(`<div class="tile ${r.color}" style="width:64px;height:64px;border-radius:22px;font-size:32px;margin-bottom:14px"><i class="ph-duotone ${r.icon}"></i></div>
+    <h3>${r.title}</h3><p class="s" style="margin:4px 0 18px">${r.desc}</p>
+    <div class="card sum" style="background:var(--bg);box-shadow:none"><div class="row"><span>Зарцуулах</span><b>${fmt(r.cost)} миль</b></div><div class="row total"><span>Үлдэх</span><b>${fmt(DB.member.miles-r.cost)} миль</b></div></div>
+    <button class="btn" style="margin-top:20px" onclick="doRedeem('${id}')">Баталгаажуулах</button><button class="btn ghost" onclick="closeModal()">Болих</button>`);
+}
+async function doRedeem(id){
+  try{ const r=await API.redeemReward(id); closeModal(); toast(`Ваучер: ${r.voucher}`,'ph-gift'); render(); }
+  catch(e){ closeModal(); toast(e.message,'ph-warning-circle'); }
+}
+function qrGrid(seed){
+  let h=0; for(const c of seed) h=(h*31+c.charCodeAt(0))>>>0;
+  const cells=[];
+  for(let y=0;y<21;y++) for(let x=0;x<21;x++){
+    const finder=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13); let on;
+    if(finder){ const fx=x>13?x-14:x, fy=y>13?y-14:y; on=fx===0||fx===6||fy===0||fy===6||(fx>1&&fx<5&&fy>1&&fy<5); }
+    else { h=(h*1103515245+12345)>>>0; on=(h>>16)&1; }
+    cells.push(`<i style="background:${on?'#0D1B2A':'transparent'}"></i>`);
+  }
+  return `<div class="qr">${cells.join('')}</div>`;
+}
+function showCard(){
+  const m=DB.member;
+  modal(`<div class="w-card t-${m.tier}" style="position:relative;inset:auto;height:180px;cursor:default;transform:none">
+      <div class="row"><div><div class="w-brand">BLUE SKY</div><div class="w-sub">MIAT Mongolian Airlines</div></div><div class="w-tier">${m.tier}</div></div>
+      <div style="position:absolute;left:20px;right:20px;bottom:18px;z-index:1" class="row"><div class="w-name">${m.nameEn}</div><div class="w-num">${m.id}</div></div>
+    </div>
+    <div style="padding:26px 0 8px">${qrGrid(m.id)}</div>
+    <p class="s" style="text-align:center;margin-top:10px">Бүртгэлийн ширээ болон түнш байгууллагад<br>үзүүлж миль цуглуулна</p>
+    <button class="btn ghost" style="margin-top:20px" onclick="closeModal()">Хаах</button>`);
+}
+function showBP(pnr){
+  const b=DB.bookings.find(x=>x.pnr===pnr), m=DB.member;
+  modal(`<div class="bp"><div class="bp-top">
+      <div class="row" style="font-size:12.5px;font-weight:700;opacity:.8"><span>MIAT · ${b.flight}</span><span>${mnShort(b.date)}</span></div>
+      <div class="row" style="margin-top:14px"><div><div style="font-size:32px;font-weight:800">${b.from}</div><div style="font-size:12px;opacity:.7">${AIRPORTS[b.from].city} · ${b.dep}</div></div>
+        <i class="ph-fill ph-airplane" style="font-size:24px;transform:rotate(90deg)"></i>
+        <div style="text-align:right"><div style="font-size:32px;font-weight:800">${b.to}</div><div style="font-size:12px;opacity:.7">${AIRPORTS[b.to].city} · ${b.arr}</div></div></div></div>
+    <div class="bp-grid"><div><small>Зорчигч</small><b>${m.nameEn.split(' ')[0]}</b></div><div><small>Суудал</small><b>${b.seat}</b></div><div><small>Гарц</small><b>${b.gate||'—'}</b></div>
+      <div><small>Суух</small><b>${addMin(b.dep,-40)}</b></div><div><small>Ангилал</small><b>${cabinMn(b.cabin)}</b></div><div><small>PNR</small><b>${b.pnr}</b></div></div>
+    <div class="tk-sep" style="margin:0 20px"></div><div style="padding:20px">${qrGrid(b.pnr+m.id)}</div></div>
+    <button class="btn ghost" style="margin-top:16px" onclick="closeModal()">Хаах</button>`);
+}
+
+/* ---------- Dev panel ---------- */
+function logApi(method, path, body){
+  const el=document.createElement('div'); el.className='e';
+  el.innerHTML=`<span class="m ${method}">${method}</span><span class="p">${path}</span><div class="s2">${CONFIG.USE_MOCK?'↳ mock хариу':'↳ '+(path.startsWith('booking')?CONFIG.BOOKING_URL:CONFIG.BASE_URL)}${body?'\n'+JSON.stringify(body,(k,v)=>k==='flight'&&typeof v==='object'?v.flight:v).slice(0,160):''}</div>`;
+  $('#apiLog').prepend(el);
+}
+function renderCfg(){
+  $('#cfgView').innerHTML=`<b>USE_MOCK</b>: ${CONFIG.USE_MOCK}<br><b>BASE_URL</b>: ${CONFIG.BASE_URL}<br><b>BOOKING_URL</b>: ${CONFIG.BOOKING_URL}<br><b>API_KEY</b>: ${CONFIG.API_KEY||'(хоосон)'}`;
+  $('#mockBtn').classList.toggle('on',CONFIG.USE_MOCK); $('#liveBtn').classList.toggle('on',!CONFIG.USE_MOCK);
+}
+$('#mockBtn').onclick=()=>{ CONFIG.USE_MOCK=true; renderCfg(); render(); };
+$('#liveBtn').onclick=()=>{ CONFIG.USE_MOCK=false; renderCfg(); render(); };
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async function init(){
+  const n=new Date(); $('#clock').textContent=`${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}`;
+  renderCfg(); renderTabs();
+  await API.login(DB.member.id,'****');
+  render();
+})();
+</script>
+</body>
+</html>
