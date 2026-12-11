@@ -83,7 +83,28 @@ const SEAT_TYPES = [
   { k:'window', t:'Цонхны тал', d:'A ба F суудлууд', price:'Үнэгүй', g:'linear-gradient(135deg,#7DD3FC,#0284C7)', ic:'ph-sun-horizon',
     feats:[['ph-mountains','Үзэсгэлэнт харагдац'],['ph-moon','Тайван унтах'],['ph-camera','Зураг авах'],['ph-hand','Түшлэгтэй хана']] },
 ];
-const ROWS_BIZ=[1,2,3], ROWS_ECO=[7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28], LEG_ROWS=[7,15];
+const range=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k);
+/* Онгоцны зураглал — MIAT-ын албан ёсны seat map-аас яг тулгасан. TODO: API-аас ирэх үед энэ бүтцээр map хийнэ */
+const AIRCRAFT = {
+  '738': { name:'Boeing 737-800', fw:300, seat:33, layout:[
+    { fac:[['lav','l'],['galley','r']] }, { exit:1 }, { fac:[['galley','l'],['galley','r']] },
+    { cab:'business', rows:range(1,3), g:[['A','B'],['D','E']], bass:true },
+    { cab:'economy', rows:range(6,31), g:[['A','B','C'],['D','E','F']], bass:true, leg:[6,14,15], exitBefore:[14,15], wing:[11,20] },
+    { fac:[['lav','l'],['lav','r']] }, { exit:1 }, { fac:[['galley','c']] } ] },
+  '789': { name:'Boeing 787-9', fw:342, seat:27, layout:[
+    { fac:[['lav','l'],['galley','r']] }, { exit:1 }, { fac:[['galley','c'],['lav','r']] },
+    { cab:'business', pod:true, rows:range(1,8), g:[['A'],['E','F'],['J']], missing:{8:['A','J']} },
+    { exit:1 }, { fac:[['lav','l'],['galley','c'],['galley','r']] },
+    { cab:'economy', rows:range(10,24), g:[['A','B','C'],['D','E','F'],['G','H','J']], bass:true, leg:[10], missing:{24:['D','E','F']}, wing:[10,24] },
+    { fac:[['lav','l'],['lav','c'],['lav','r']] }, { fac:[['lavA','c']] }, { exit:1 },
+    { cab:'economy', rows:range(25,38), g:[['A','B','C'],['D','E','F'],['G','H','J']], bass:true, leg:[25], missing:{38:['A','J']} },
+    { fac:[['galley','l'],['galley','c'],['lav','r']] }, { exit:1 }, { fac:[['galley','l'],['galley','r']] }, { fac:[['galley','c']] } ] },
+};
+const LONG_HAUL=['FRA','IST','NRT','ICN','BKK'];
+function acFor(f){ const d=f.from==='ULN'?f.to:f.from; return LONG_HAUL.includes(d)?'789':'738'; }
+function acCfg(){ return AIRCRAFT[state.ac||'738']; }
+function allSeats(ac){ const out=[]; AIRCRAFT[ac].layout.filter(s=>s.cab).forEach(s=>s.rows.forEach(r=>s.g.flat().forEach(L=>{ if(!(s.missing&&s.missing[r]&&s.missing[r].includes(L))) out.push({ id:r+L, r, s }); }))); return out; }
+function secOf(id){ const r=parseInt(id); return acCfg().layout.find(s=>s.cab&&s.rows.includes(r)); }
 
 /* ---------- API өргөтгөл (TODO: MIAT endpoint-ууд) ---------- */
 function fareMonth(from,to,ym){
@@ -97,8 +118,7 @@ function fareMonth(from,to,ym){
 }
 function seatMap(seed){
   const r=seeded(seed), occ=[];
-  ROWS_BIZ.forEach(n=>['A','C','D','F'].forEach(L=>{ if(r()<.45) occ.push(n+L); }));
-  ROWS_ECO.forEach(n=>['A','B','C','D','E','F'].forEach(L=>{ if(r()<(LEG_ROWS.includes(n)?.6:.42)) occ.push(n+L); }));
+  allSeats(state.ac||'738').forEach(x=>{ const leg=(x.s.leg||[]).includes(x.r); if(r()<(x.s.cab==='business'?.45:leg?.6:.42)) occ.push(x.id); });
   return { occ };
 }
 Object.assign(API, {
@@ -192,8 +212,22 @@ function bearing(a,b){
   const r=Math.PI/180, [la1,lo1]=a.map(v=>v*r), [la2,lo2]=b.map(v=>v*r), dl=lo2-lo1;
   return Math.atan2(Math.sin(dl)*Math.cos(la2), Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl));
 }
-function seatTypeOf(id){ const r=parseInt(id); return r<=3 ? 'business' : LEG_ROWS.includes(r) ? 'legroom' : 'standard'; }
-function seatPos(id){ const L=id.slice(-1); return 'AF'.includes(L) ? 'Цонх' : 'CD'.includes(L) ? 'Гарц' : 'Дунд'; }
+function seatTypeOf(id){ const s=secOf(id), r=parseInt(id); if(!s) return 'standard'; return s.cab==='business' ? 'business' : (s.leg||[]).includes(r) ? 'legroom' : 'standard'; }
+function seatPos(id){ const s=secOf(id); if(!s) return ''; const L=id.replace(/^\d+/,''), g=s.g, flat=g.flat();
+  if(L===flat[0]||L===flat[flat.length-1]) return 'Цонх';
+  if(g.some(gr=>gr.length>1&&(gr[0]===L||gr[gr.length-1]===L))) return (s.cab==='business'&&g.length===3) ? 'Төв' : 'Гарц';
+  return 'Дунд'; }
+function seatTypesFor(biz){
+  const AC=acCfg(), eco=AC.layout.filter(s=>s.cab==='economy'), legRows=eco.flatMap(s=>s.leg||[]);
+  return SEAT_TYPES.filter(t=>biz ? t.k!=='legroom' : t.k!=='business').map(t=>({ ...t,
+    d: t.k==='business' ? (AC.layout.find(s=>s.cab==='business').pod ? '1-2-1 · бүрэн хэвтдэг pod' : '2-2 · өргөн суудал')
+     : t.k==='legroom' ? `${legRows.join(', ')}-р эгнээ · exit/bulkhead`
+     : t.k==='standard' ? (eco[0].g.length===3 ? '3-3-3 байрлал' : '3-3 байрлал') : t.d }));
+}
+function facIcon(t){
+  if(t==='lavA') return '<span class="fi wide"><i class="ph-fill ph-toilet"></i><i class="ph-bold ph-wheelchair"></i></span>';
+  return `<span class="fi"><i class="ph-fill ${t==='lav'?'ph-toilet':'ph-fork-knife'}"></i></span>`;
+}
 function photoHTML(k){
   const t=SEAT_TYPES.find(x=>x.k===k);
   return SEAT_PHOTOS[k] ? `<img src="${SEAT_PHOTOS[k]}" alt="${t.t}" loading="lazy">` : `<div class="ph-ph" style="background:${t.g}"><i class="ph-duotone ${t.ic}"></i><span>Зураг удахгүй</span></div>`;
@@ -203,7 +237,7 @@ function seatRowHTML(){
   return `<div class="section"><div class="sh"><h3>Суудал</h3></div>
     <div class="card pax" style="cursor:pointer" onclick="state.view='seats';render();$('#screen').scrollTop=0">
       <div class="tile sm ${s?'blue':'ink'}"><i class="ph-duotone ph-seat"></i></div>
-      <div style="flex:1"><b style="font-size:14px">${s ? `${s.id} · ${seatPos(s.id)}` : 'Суудал сонгох'}</b><div class="s">${s ? SEAT_TYPES.find(x=>x.k===seatTypeOf(s.id)).t : 'Зургаар нь харж сонгоно уу'}</div></div>
+      <div style="flex:1"><b style="font-size:14px">${s ? `${s.id} · ${seatPos(s.id)}` : 'Суудал сонгох'}</b><div class="s">${s ? SEAT_TYPES.find(x=>x.k===seatTypeOf(s.id)).t : 'Зургаар нь харж сонгоно уу'} · ${AIRCRAFT[acFor(state.selected)].name}</div></div>
       <i class="ph-bold ph-caret-right" style="color:var(--muted)"></i></div></div>`;
 }
 function seatFeeRow(){ const s=state.seat; return s && seatTypeOf(s.id)==='legroom' ? `<div class="row"><span>Суудал ${s.id} (хөлийн зай)</span><b>3,000 миль</b></div>` : ''; }
@@ -242,26 +276,44 @@ Object.assign(VIEWS, {
   /* ---------- SEAT MAP ---------- */
   async seats(){
     const f=state.selected; if(!f) return go('book');
+    state.ac=acFor(f); const AC=acCfg(), biz=state.cabin==='Business';
     loading();
     const sm=await API.getSeatMap(f.flight,f.date); state.seatOcc=sm.occ;
-    const biz=state.cabin==='Business';
-    const btn=(r,L)=>{ const id=r+L, occ=sm.occ.includes(id), off=biz!==(r<=3), t=seatTypeOf(id);
-      return `<button class="seat ${t==='legroom'?'leg':''} ${occ?'occ':''} ${off?'off':''} ${state.seat&&state.seat.id===id?'sel':''}" data-id="${id}" data-t="${t}" onclick="pickSeat('${id}')"><span>${L}</span></button>`; };
-    const types=SEAT_TYPES.filter(t=>biz ? t.k!=='legroom' : t.k!=='business');
+    const seatBtn=(r,L,s)=>{
+      if(s.missing&&s.missing[r]&&s.missing[r].includes(L)) return '<span class="seat-gap"></span>';
+      const id=r+L, occ=sm.occ.includes(id), off=biz!==(s.cab==='business'), t=seatTypeOf(id), w=seatPos(id)==='Цонх';
+      const inner = s.cab==='business' ? '<i class="ph-fill ph-armchair"></i>' : t==='legroom' ? '<i class="ph-bold ph-arrows-out-simple"></i>' : '';
+      return `<button class="seat ${s.cab==='business'?'biz':''} ${s.pod?'pod':''} ${t==='legroom'?'leg':''} ${occ?'occ':''} ${off?'off':''} ${state.seat&&state.seat.id===id?'sel':''}" data-id="${id}" data-t="${t}" data-w="${w?1:0}" onclick="pickSeat('${id}')" aria-label="${id}">${inner}<span class="sl">${L}</span></button>`; };
+    const lineHTML=(s,cells,cls,rn)=>{ let h=''; cells.forEach((c,i)=>{ h+=`<div class="sg">${c}</div>`; if(i<cells.length-1) h+=`<div class="rn">${i===0?rn:''}</div>`; }); return `<div class="srow ${cls}">${h}</div>`; };
+    let firstEco=true;
+    const body=AC.layout.map(sec=>{
+      if(sec.fac) return `<div class="fac">${['l','c','r'].map(p=>`<div class="fp ${p}">${sec.fac.filter(x=>x[1]===p).map(x=>facIcon(x[0])).join('')}</div>`).join('')}</div>`;
+      if(sec.exit) return '<div class="exit-row door"><span>EXIT</span><span>EXIT</span></div>';
+      const lbl = sec.cab==='business' ? '<div class="cab-lbl">Бизнес</div>' : (firstEco ? (firstEco=false,'<div class="cab-lbl">Энгийн</div>') : '');
+      const bass = sec.bass ? `<div class="srow bassrow">${sec.g.map((gr,i)=>`<div class="sg" style="justify-content:center;min-width:calc(var(--s) * ${gr.length} + ${(gr.length-1)*4}px)">${(i===0||i===sec.g.length-1)?'<i class="ph-fill ph-baby"></i>':''}</div>${i<sec.g.length-1?'<div class="rn"></div>':''}`).join('')}</div>` : '';
+      const letters = lineHTML(sec, sec.g.map(gr=>gr.map(L=>`<span class="lt">${L}</span>`).join('')), `letters ${sec.cab==='business'?'biz':''} ${sec.pod?'podrow':''}`, '');
+      const rows = sec.rows.map(r=>((sec.exitBefore||[]).includes(r)?'<div class="exit-row"><span>EXIT</span><span>EXIT</span></div>':'') +
+        lineHTML(sec, sec.g.map(gr=>gr.map(L=>seatBtn(r,L,sec)).join('')), `${sec.cab==='business'?'biz':''} ${sec.pod?'podrow':''}" data-row="${r}`, r)).join('');
+      return lbl+bass+letters+rows;
+    }).join('');
+    const types=seatTypesFor(biz);
     S(topbar('Суудал сонгох',"state.view='checkout';render()",`<button class="icon-btn" onclick="seatPhoto('${biz?'business':'standard'}')"><i class="ph ph-images"></i></button>`) + `<div class="wrap">
-      <p class="s" style="text-align:center;margin-top:6px">MIAT ${f.flight} · ${f.from} → ${f.to} · ${cabinMn(state.cabin)}</p>
+      <p class="s" style="text-align:center;margin-top:6px">${AC.name} · MIAT ${f.flight} · ${cabinMn(state.cabin)}</p>
       <div class="carousel seat-types" style="margin-top:14px">${types.map(t=>`<div class="stype c-slide ${state.seatFilter===t.k?'on':''}" data-k="${t.k}" onclick="filterSeats('${t.k}')">
         <div class="ph-img">${photoHTML(t.k)}<span class="tag">${t.price}</span></div><div class="st-b row"><div><b>${t.t}</b><small>${t.d}</small></div>
         <span class="round-glass" style="background:var(--ink-50);color:var(--ink);border:none;width:34px;height:34px;font-size:15px" onclick="event.stopPropagation();seatPhoto('${t.k}')"><i class="ph-bold ph-arrows-out-simple"></i></span></div></div>`).join('')}</div>
-      <div class="legend"><span><i style="background:var(--violet-50);border:1.5px solid var(--violet)"></i>Бизнес</span><span><i style="background:var(--teal-50);border:1.5px solid var(--teal)"></i>Хөлийн зай</span><span><i style="background:var(--blue-50);border:1.5px solid var(--blue)"></i>Сул</span><span><i style="background:var(--ink-50)"></i>Захиалагдсан</span></div>
-      <div class="fuselage" id="fuselage">
-        <div class="cab-lbl">Бизнес</div>
-        ${ROWS_BIZ.map(r=>`<div class="srow biz">${btn(r,'A')}${btn(r,'C')}<div class="rn">${r}</div>${btn(r,'D')}${btn(r,'F')}</div>`).join('')}
-        <div class="cab-lbl">Энгийн</div>
-        ${ROWS_ECO.map(r=>`<div class="srow ${LEG_ROWS.includes(r)?'exit':''}">${r===14?'<div class="wing l"></div><div class="wing r"></div>':''}${['A','B','C'].map(L=>btn(r,L)).join('')}<div class="rn">${r}</div>${['D','E','F'].map(L=>btn(r,L)).join('')}</div>`).join('')}
+      <div class="legend"><span><i style="background:var(--navy)"></i>Бизнес</span><span><i style="background:var(--teal-50);border:1.5px solid var(--teal)"></i>Хөлийн зай</span><span><i style="background:var(--card);border:1.5px solid #2B3F86"></i>Сул</span><span><i style="background:var(--ink-50)"></i>Захиалагдсан</span><span><i class="ph-fill ph-baby" style="width:auto;height:auto;font-size:13px"></i>Нярайн өлгий</span></div>
+      <div class="fuselage ac-${state.ac}" id="fuselage" style="--fw:${AC.fw}px;--s:${AC.seat}px">
+        <svg class="ck" viewBox="0 0 120 40" aria-hidden="true"><path d="M8 36 L20 16 L29 20 L21 38Z M35 15 L57 4 L57 25 L38 31Z M63 4 L85 15 L82 31 L63 25Z M91 20 L100 16 L112 36 L99 38Z"/></svg>
+        ${body}
       </div>
       <div id="seatPanel">${seatPanelHTML()}</div>
     </div>`);
+    // wings
+    const fu=$('#fuselage'); AC.layout.filter(s=>s.wing).forEach(s=>{
+      const r1=fu.querySelector(`[data-row="${s.wing[0]}"]`), r2=fu.querySelector(`[data-row="${s.wing[1]}"]`); if(!r1||!r2) return;
+      const top=r1.offsetTop-10, h=r2.offsetTop+r2.offsetHeight-top+10;
+      ['l','r'].forEach(side=>{ const w=document.createElement('div'); w.className='wing '+side; w.style.top=top+'px'; w.style.height=h+'px'; fu.appendChild(w); }); });
     if(state.seatFilter) filterSeats(state.seatFilter,true);
   },
 
@@ -362,7 +414,8 @@ function updReach(V,setRange){
 function seatPanelHTML(){
   const s=state.seat; if(!s) return '';
   const t=seatTypeOf(s.id), T=SEAT_TYPES.find(x=>x.k===t), price = t==='legroom' ? '3,000 миль' : t==='business' ? 'Багтсан' : 'Үнэгүй';
-  return `<div class="seat-panel"><div class="thumb" onclick="seatPhoto('${'AF'.includes(s.id.slice(-1)) && t==='standard' ? 'window' : t}')">${photoHTML('AF'.includes(s.id.slice(-1)) && t==='standard' ? 'window' : t)}<span class="zoom"><i class="ph-bold ph-magnifying-glass-plus"></i></span></div>
+  const ph = seatPos(s.id)==='Цонх' && t==='standard' ? 'window' : t;
+  return `<div class="seat-panel"><div class="thumb" onclick="seatPhoto('${ph}')">${photoHTML(ph)}<span class="zoom"><i class="ph-bold ph-magnifying-glass-plus"></i></span></div>
     <div style="flex:1;min-width:0"><b style="font-size:18px">${s.id}</b><div class="s">${seatPos(s.id)} · ${T.t}</div><div style="font-weight:800;font-size:13px;margin-top:3px;color:var(--blue)">${price}</div></div>
     <button class="btn" onclick="confirmSeat()">Сонгох</button></div>`;
 }
@@ -379,7 +432,7 @@ function filterSeats(k,silent){
   state.seatFilter = (!silent && state.seatFilter===k) ? null : k; const f=state.seatFilter;
   document.querySelectorAll('.stype').forEach(c=>c.classList.toggle('on',c.dataset.k===f));
   let first=null;
-  document.querySelectorAll('.seat').forEach(s=>{ const id=s.dataset.id, match=!f || (f==='window' ? 'AF'.includes(id.slice(-1)) : s.dataset.t===f);
+  document.querySelectorAll('.seat').forEach(s=>{ const id=s.dataset.id, match=!f || (f==='window' ? s.dataset.w==='1' : s.dataset.t===f);
     s.classList.toggle('dim',!match); if(match && f && !first && !s.classList.contains('occ') && !s.classList.contains('off')) first=s; });
   if(!silent) haptic(8);
   if(first && !silent){ const sc=$('#screen'); sc.scrollTo({ top: first.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 220, behavior:'smooth' }); }
